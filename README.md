@@ -1,5 +1,5 @@
 # 💫 About Me:
-AI Engineer & Frontend Developer at Mphasis. I build multi-agent AI systems with LangChain and LangGraph, and full-stack web applications with React, Angular, and Java/Spring Boot. Passionate about turning complex problems into elegant, production-ready solutions.
+AI Engineer & Frontend Developer at Mphasis. I build multi-agent AI systems with LangChain and LangGraph, and full-stack web applications with Azure, React, Python and Docker. Passionate about turning complex problems into elegant, production-ready solutions.
 
 🔗 **Portfolio:** [pranjalparmar23.github.io/pranjalparmar](https://pranjalparmar23.github.io/pranjalparmar/)
 
