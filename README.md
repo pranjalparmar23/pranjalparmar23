@@ -1,22 +1,98 @@
-# 💫 About Me:
-AI Engineer & Frontend Developer at Mphasis. I build multi-agent AI systems with LangChain and LangGraph, and full-stack web applications with Azure, React, Python and Docker. Passionate about turning complex problems into elegant, production-ready solutions.
+<a href="https://pranjalparmar23.github.io/pranjalparmar/">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/hero-mobile.svg">
+    <img src="assets/hero.svg" width="100%" alt="Pranjal Parmar, AI Engineer and Frontend Developer">
+  </picture>
+</a>
 
-🔗 **Portfolio:** [pranjalparmar23.github.io/pranjalparmar](https://pranjalparmar23.github.io/pranjalparmar/)
+<p align="center">
+  <a href="https://pranjalparmar23.github.io/pranjalparmar/"><img src="assets/btn-portfolio.svg" height="40" alt="Portfolio"></a>
+  <a href="https://www.linkedin.com/in/pranjal-parmar-4a580322a/"><img src="assets/btn-linkedin.svg" height="40" alt="LinkedIn"></a>
+  <a href="https://leetcode.com/u/pranjalparmar23/"><img src="assets/btn-leetcode.svg" height="40" alt="LeetCode"></a>
+  <a href="https://x.com/pranjalparmar23"><img src="assets/btn-x.svg" height="40" alt="Twitter / X"></a>
+  <a href="mailto:pranjal23parmar@gmail.com"><img src="assets/btn-email.svg" height="40" alt="Email"></a>
+</p>
 
-<p align="left"> <img src="https://komarev.com/ghpvc/?username=pranjalparmar23&label=Profile%20views&color=0e75b6&style=flat" alt="Profile views" /> </p>
+<h3><img src="assets/title-about-me.svg" height="58" alt="About me"></h3>
 
-<p align="left"> <a href="https://github.com/ryo-ma/github-profile-trophy"><img src="https://github-trophies.vercel.app/?username=pranjalparmar23" alt="GitHub trophies" /></a> </p>
+<a href="https://pranjalparmar23.github.io/pranjalparmar/#about">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/about-mobile.svg">
+    <img src="assets/about.svg" width="100%" alt="I'm an AI Engineer and Frontend Developer at Mphasis. I build multi-agent AI systems with LangChain and LangGraph, and full-stack web apps with Azure, React, Python and Docker. 350+ DSA problems solved, 6 projects with case studies.">
+  </picture>
+</a>
 
-## 🌐 Socials:
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/pranjal-parmar-4a580322a/)
-[![LeetCode](https://img.shields.io/badge/LeetCode-%23FFA116.svg?logo=leetcode&logoColor=black)](https://leetcode.com/u/pranjalparmar23/)
-[![Twitter](https://img.shields.io/badge/Twitter-%231DA1F2.svg?logo=twitter&logoColor=white)](https://x.com/pranjalparmar23)
-[![Email](https://img.shields.io/badge/Email-D14836.svg?logo=gmail&logoColor=white)](mailto:pranjal23parmar@gmail.com)
+<a href="https://pranjalparmar23.github.io/pranjalparmar/publications/steel-manufacturing-defects.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/paper-mobile.svg">
+    <img src="assets/paper.svg" width="100%" alt="Published at ICETS 2025: Automated Detection of Steel Manufacturing Defects Using Machine Learning Techniques">
+  </picture>
+</a>
 
-## 💻 Tech Stack:
-![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white) ![Java](https://img.shields.io/badge/java-%23ED8B00.svg?style=for-the-badge&logo=openjdk&logoColor=white) ![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white) ![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54) ![PHP](https://img.shields.io/badge/php-%23777BB4.svg?style=for-the-badge&logo=php&logoColor=white) ![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white) ![Vercel](https://img.shields.io/badge/vercel-%23000000.svg?style=for-the-badge&logo=vercel&logoColor=white) ![Angular.js](https://img.shields.io/badge/angular.js-%23E23237.svg?style=for-the-badge&logo=angularjs&logoColor=white) ![Bootstrap](https://img.shields.io/badge/bootstrap-%238511FA.svg?style=for-the-badge&logo=bootstrap&logoColor=white) ![Next JS](https://img.shields.io/badge/Next-black?style=for-the-badge&logo=next.js&logoColor=white) ![OpenCV](https://img.shields.io/badge/opencv-%23white.svg?style=for-the-badge&logo=opencv&logoColor=white) ![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white) ![Apache](https://img.shields.io/badge/apache-%23D42029.svg?style=for-the-badge&logo=apache&logoColor=white) ![MySQL](https://img.shields.io/badge/mysql-4479A1.svg?style=for-the-badge&logo=mysql&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-%234ea94b.svg?style=for-the-badge&logo=mongodb&logoColor=white) ![SQLite](https://img.shields.io/badge/sqlite-%2307405e.svg?style=for-the-badge&logo=sqlite&logoColor=white) ![Canva](https://img.shields.io/badge/Canva-%2300C4CC.svg?style=for-the-badge&logo=Canva&logoColor=white) ![Figma](https://img.shields.io/badge/figma-%23F24E1E.svg?style=for-the-badge&logo=figma&logoColor=white) ![Matplotlib](https://img.shields.io/badge/Matplotlib-%23ffffff.svg?style=for-the-badge&logo=Matplotlib&logoColor=black) ![NumPy](https://img.shields.io/badge/numpy-%23013243.svg?style=for-the-badge&logo=numpy&logoColor=white) ![Pandas](https://img.shields.io/badge/pandas-%23150458.svg?style=for-the-badge&logo=pandas&logoColor=white) ![TensorFlow](https://img.shields.io/badge/TensorFlow-%23FF6F00.svg?style=for-the-badge&logo=TensorFlow&logoColor=white) ![PyTorch](https://img.shields.io/badge/PyTorch-%23EE4C2C.svg?style=for-the-badge&logo=PyTorch&logoColor=white) ![scikit-learn](https://img.shields.io/badge/scikit--learn-%23F7931E.svg?style=for-the-badge&logo=scikit-learn&logoColor=white) ![Scipy](https://img.shields.io/badge/SciPy-%230C55A5.svg?style=for-the-badge&logo=scipy&logoColor=white) ![Keras](https://img.shields.io/badge/Keras-%23D00000.svg?style=for-the-badge&logo=Keras&logoColor=white) ![Git](https://img.shields.io/badge/git-%23F05033.svg?style=for-the-badge&logo=git&logoColor=white) ![GitHub](https://img.shields.io/badge/github-%23121011.svg?style=for-the-badge&logo=github&logoColor=white) ![Power Bi](https://img.shields.io/badge/power_bi-F2C811?style=for-the-badge&logo=powerbi&logoColor=black) ![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB) ![Tailwind CSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwindcss&logoColor=white) ![Django](https://img.shields.io/badge/django-%23092E20.svg?style=for-the-badge&logo=django&logoColor=white) ![Flask](https://img.shields.io/badge/flask-%23000000.svg?style=for-the-badge&logo=flask&logoColor=white) ![Streamlit](https://img.shields.io/badge/Streamlit-%23FE4B4B.svg?style=for-the-badge&logo=streamlit&logoColor=white) ![Spring Boot](https://img.shields.io/badge/springboot-%236DB33F.svg?style=for-the-badge&logo=springboot&logoColor=white) ![Docker](https://img.shields.io/badge/docker-%232496ED.svg?style=for-the-badge&logo=docker&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/postgresql-%23316192.svg?style=for-the-badge&logo=postgresql&logoColor=white) ![Redis](https://img.shields.io/badge/redis-%23DC382D.svg?style=for-the-badge&logo=redis&logoColor=white) ![FastAPI](https://img.shields.io/badge/fastapi-%23005571.svg?style=for-the-badge&logo=fastapi&logoColor=white) ![LangChain](https://img.shields.io/badge/langchain-%231C3C3C.svg?style=for-the-badge&logo=langchain&logoColor=white) ![LangGraph](https://img.shields.io/badge/langgraph-%231C3C3C.svg?style=for-the-badge&logo=langgraph&logoColor=white) ![RAG](https://img.shields.io/badge/RAG-4B0082?style=for-the-badge) ![LLM](https://img.shields.io/badge/LLM-4B0082?style=for-the-badge)
+<h3><img src="assets/title-projects.svg" height="58" alt="Projects"></h3>
 
-## 📊 GitHub Stats:
-![GitHub stats](https://github-readme-stats.vercel.app/api?username=pranjalparmar23&theme=dark&hide_border=false&include_all_commits=true&count_private=true)<br/>
-![GitHub streak](https://streak-stats.demolab.com?user=pranjalparmar23&theme=dark&hide_border=false)<br/>
-![Top languages](https://github-readme-stats.vercel.app/api/top-langs/?username=pranjalparmar23&theme=dark&hide_border=false&include_all_commits=true&count_private=true&layout=compact)
+<a href="https://pranjalparmar23.github.io/pranjalparmar/projects/nomadfinance.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/project-nomadfinance-mobile.svg">
+    <img src="assets/project-nomadfinance.svg" width="100%" alt="NomadFinance: A multilingual AI safety net for migrant workers. It checks contracts against local labor law, shows the true cost of sending money home and flags scams. 2026 Google Cloud AI Builder Cup. Built with React, FastAPI, Gemini, Firestore, Cloud Run.">
+  </picture>
+</a>
+
+<a href="https://pranjalparmar23.github.io/pranjalparmar/projects/ai-recruitment.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/project-air-mipp-mobile.svg">
+    <img src="assets/project-air-mipp.svg" width="100%" alt="AIR-MIPP: Candidates get resume scoring, skill-gap analysis and voice mock interviews. Recruiters get job analysis and ranked candidates. 9 of 14 phases complete. Built with LangGraph, LangChain, FastAPI, React.">
+  </picture>
+</a>
+
+<a href="https://pranjalparmar23.github.io/pranjalparmar/projects/junior-guidance.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/project-junior-guidance-mobile.svg">
+    <img src="assets/project-junior-guidance.svg" width="100%" alt="Junior Guidance: An article hub where seniors share what the industry expects, for students and junior developers. 2 sides seniors write, juniors learn. Built with Angular, Java, Spring Boot, MySQL.">
+  </picture>
+</a>
+
+<a href="https://pranjalparmar23.github.io/pranjalparmar/projects/steel-manufacturing.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/project-steel-mobile.svg">
+    <img src="assets/project-steel.svg" width="100%" alt="Steel Defect Detection: Checks pictures of steel, tells you if the surface is defective and marks where. Trained on 12,997 images. 88% accuracy with ResNet50. Built with ResNet50, CNN, Django, Streamlit.">
+  </picture>
+</a>
+
+<a href="https://pranjalparmar23.github.io/pranjalparmar/projects/brain-tumor.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/project-brain-tumor-mobile.svg">
+    <img src="assets/project-brain-tumor.svg" width="100%" alt="Brain Tumor Detection: Sign up, upload an MRI scan and a CNN model checks it for a brain tumor, all from one website. 98.25% accuracy on test scans. Built with TensorFlow, CNN, Flask, MERN.">
+  </picture>
+</a>
+
+<a href="https://pranjalparmar23.github.io/pranjalparmar/projects/doctors-appointment.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/project-doctalk-mobile.svg">
+    <img src="assets/project-doctalk.svg" width="100%" alt="docTalk: Patients find a doctor, see who is available and book a visit. Doctors get an account of their own. 4 of 6 stages complete. Built with React, Node.js, MongoDB, Tailwind CSS.">
+  </picture>
+</a>
+
+<h3><img src="assets/title-tech-stack.svg" height="58" alt="Tech stack"></h3>
+
+<picture>
+    <source media="(max-width: 600px)" srcset="assets/stack-mobile.svg">
+    <img src="assets/stack.svg" width="100%" alt="AI and ML: LangChain, LangGraph, RAG, LLMs, PyTorch, TensorFlow, Keras, scikit-learn, OpenCV. Frontend: React, Next.js, Angular, TypeScript, Tailwind CSS, Bootstrap, HTML5, CSS3. Backend: Python, FastAPI, Django, Flask, Streamlit, Java, Spring Boot, Node.js, PHP. Data: PostgreSQL, MySQL, MongoDB, Redis, SQLite, Pandas, NumPy, SciPy, Matplotlib, Power BI. Tools: Docker, Git, GitHub, Vercel, Apache, Figma, Canva.">
+  </picture>
+
+<h3><img src="assets/title-github-activity.svg" height="58" alt="GitHub activity"></h3>
+
+<picture>
+    <source media="(max-width: 600px)" srcset="assets/activity-mobile.svg">
+    <img src="assets/activity.svg" width="100%" alt="GitHub contribution graph for the past year">
+  </picture>
+
+<h3><img src="assets/title-profile-views.svg" height="58" alt="Profile views"></h3>
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/views-mobile.svg">
+  <img src="assets/views.svg" width="100%" alt="Animated profile view counter, refreshed daily">
+</picture>
+
+<!-- Counts each visit for the panel above. Removing it stops the counter. -->
+<img src="https://komarev.com/ghpvc/?username=pranjalparmar23" width="1" height="1" alt="">
