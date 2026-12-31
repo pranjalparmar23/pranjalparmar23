@@ -79,6 +79,74 @@ def panel(w, h, fill, line, r=18):
 PHRASES = ["AI Engineer & Frontend Developer", "Multi-agent systems in LangGraph", "Full-stack apps, React to Docker"]
 
 
+def big_word(word, x, y, size, first):
+    """Sticker letters: coloured face, thick outline and a solid drop, each hopping in turn."""
+    faces = ("#ffffff", "#ffe45c", "#8fe3ff", "#ffb3d1", "#a5f0c0")
+    out = []
+    k = max(size / 84, .42)
+    for i, c in enumerate(word):
+        if c == " ":
+            x += size * .34
+            continue
+        d = next(glyph_paths(c, x, y, size, "800"))
+        drop = "".join(f'<path d="{d}" transform="translate({n(m * k)} {n(m * k)})"/>' for m in (3, 6))
+        out.append(f'<g class="q" style="animation-delay:{(first + i) * .11 - 2:.2f}s">'
+                   f'<g fill="{INK}" stroke="{INK}" stroke-width="{n(7 * k)}" stroke-linejoin="round"><path d="{d}"/>{drop}</g>'
+                   f'<path d="{d}" fill="{faces[(first + i) % len(faces)]}"/></g>')
+        x += width(c, size, "800") + 5 * k
+    return "".join(out)
+
+
+def big_width(word, size):
+    k = max(size / 84, .42)
+    return sum(size * .34 if c == " " else width(c, size, "800") + 5 * k for c in word)
+
+
+STICKER_CSS = """.q{transform-box:fill-box;transform-origin:50% 100%;animation:q 3.6s ease-in-out infinite}
+@keyframes q{0%,38%,100%{transform:none}6%{transform:scale(1.12,.84)}15%{transform:translateY(-12%) scale(.96,1.04) rotate(-5deg)}25%{transform:scale(1.08,.9)}31%{transform:translateY(-6%)}}
+.ray{animation:ray 40s linear infinite}@keyframes ray{to{transform:rotate(360deg)}}
+.o{transform-box:fill-box;transform-origin:center;animation:o 5s ease-in-out infinite alternate}
+@keyframes o{from{transform:translateY(-6px) rotate(-25deg)}to{transform:translateY(6px) rotate(35deg)}}
+"""
+
+
+def sunburst(cx, cy, w, h, color, opacity, r=18):
+    """Turning rays clipped to a panel."""
+    rays = "".join(f'<path d="M0 0L-55 -900H55Z" transform="rotate({a})"/>' for a in range(0, 360, 30))
+    return (f'<clipPath id="sb"><rect width="{n(w)}" height="{n(h)}" rx="{r}"/></clipPath><g clip-path="url(#sb)">'
+            f'<g transform="translate({n(cx)} {n(cy)})"><g class="ray" fill="{color}" fill-opacity="{opacity}">{rays}</g></g></g>')
+
+
+def floaters(spots):
+    """Small outlined shapes: (x, y, colour) each."""
+    kinds = ('<circle r="8" fill="none" stroke="{c}" stroke-width="5"/>',
+             '<path d="M-9 0H9M0-9V9" stroke="{c}" stroke-width="6" stroke-linecap="round"/>',
+             '<path d="M0-10L10 8H-10Z" fill="{c}" stroke="{c}" stroke-width="3" stroke-linejoin="round"/>',
+             '<rect x="-7" y="-7" width="14" height="14" rx="3" fill="{c}"/>')
+    return "".join(f'<g transform="translate({n(x)} {n(y)})"><g class="o" style="animation-delay:-{i * 1.7:.1f}s">'
+                   f'{kinds[i % 4].replace("{c}", c)}</g></g>' for i, (x, y, c) in enumerate(spots))
+
+
+def waving_hand(x, y):
+    fingers = "".join(f'<path d="M{a} 17V{b}"/>' for a, b in ((8, 7), (14, 4), (20, 5), (26, 9)))
+    shape = f'{fingers}<path d="M8 17h18v5a7 7 0 0 1-7 7h-4a8 8 0 0 1-7-5L2 17"/>'
+    return (f'<g transform="translate({n(x)} {n(y)})"><g class="hi" stroke-linecap="round" stroke-linejoin="round">'
+            f'<g fill="{INK}" stroke="{INK}" stroke-width="9">{shape}</g>'
+            f'<g fill="{YELLOW}" stroke="{YELLOW}" stroke-width="4.5">{shape}</g></g></g>')
+
+
+def backdrop(cx, cy, w, h):
+    """Slow sunburst behind the graph, plus a few floating shapes."""
+    rays = "".join(f'<path d="M0 0L-55 -900H55Z" transform="rotate({a})"/>' for a in range(0, 360, 30))
+    shapes = [(*((.47, .12) if w > 600 else (.6, .06)), '<circle r="10" fill="none" stroke="#c2255c" stroke-width="6"/>'),
+              (.95, .9, '<path d="M-11 0H11M0-11V11" stroke="#1f6fc4" stroke-width="7" stroke-linecap="round"/>'),
+              (.93, .09, '<path d="M0-13L13 10H-13Z" fill="#7b3a8c" stroke="#7b3a8c" stroke-width="4" stroke-linejoin="round"/>'),
+              (*((.55, .93) if w > 600 else (.1, .94)), '<rect x="-9" y="-9" width="18" height="18" rx="4" fill="#12805a"/>')]
+    floats = "".join(f'<g transform="translate({n(w * fx)} {n(h * fy)})"><g class="o" style="animation-delay:-{i * 1.7:.1f}s">{d}</g></g>'
+                     for i, (fx, fy, d) in enumerate(shapes))
+    return (f'<g transform="translate({cx} {cy})"><g class="ray" fill="{YELLOW}" fill-opacity=".28">{rays}</g></g>{floats}')
+
+
 def hero(name, w, h, name_size, tx, ty, role_size, cols, rows):
     cycle, slot = 13.5, 4.5  # negative delays below keep the first frame from being blank
     css = f"""
@@ -91,14 +159,24 @@ def hero(name, w, h, name_size, tx, ty, role_size, cols, rows):
 @keyframes lit{{0%{{opacity:0}}4%{{opacity:1}}32%,100%{{opacity:0}}}}
 .b{{animation:drift 14s ease-in-out infinite alternate}}
 @keyframes drift{{to{{transform:translate(-60px,40px)}}}}
+.q{{transform-box:fill-box;transform-origin:50% 100%;animation:q 3.6s ease-in-out infinite}}
+@keyframes q{{0%,38%,100%{{transform:none}}6%{{transform:scale(1.12,.84)}}15%{{transform:translateY(-9px) scale(.96,1.04) rotate(-5deg)}}25%{{transform:scale(1.08,.9)}}31%{{transform:translateY(-5px)}}}}
+.ray{{animation:ray 40s linear infinite}}@keyframes ray{{to{{transform:rotate(360deg)}}}}
+.o{{transform-box:fill-box;transform-origin:center;animation:o 5s ease-in-out infinite alternate}}
+@keyframes o{{from{{transform:translateY(-9px) rotate(-25deg)}}to{{transform:translateY(9px) rotate(35deg)}}}}
+.hi{{transform-box:fill-box;transform-origin:60% 100%;animation:hi 2.6s ease-in-out infinite}}
+@keyframes hi{{0%,60%,100%{{transform:none}}10%,30%,50%{{transform:rotate(20deg)}}20%,40%{{transform:rotate(-12deg)}}}}
 """
     defs = (f'<radialGradient id="glow"><stop stop-color="{YELLOW}" stop-opacity=".85"/>'
             f'<stop offset="1" stop-color="{YELLOW}" stop-opacity="0"/></radialGradient>'
             f'<clipPath id="c"><rect width="{w}" height="{h}" rx="18"/></clipPath>')
     b = [panel(w, h, ORANGE, ORANGE), f'<g clip-path="url(#c)"><circle class="b" cx="{w * .8}" cy="{h * .35}" r="{h * .8}" '
                       f'fill="url(#glow)"/></g>']
-    b.append(text("Pranjal Parmar", tx, ty, name_size, "800", INK))
-    ry = ty + name_size * .95
+    b.append(f'<g clip-path="url(#c)">{backdrop(cols[1], rows[1], w, h)}</g>')
+    b.append(text("Hi, I'm", tx, ty - name_size * 1.08, 24, "800", INK))
+    b.append(waving_hand(tx + width("Hi, I'm", 24, "800") + 12, ty - name_size * 1.08 - 24))
+    b.append(big_word("Pranjal", tx, ty, name_size, 0) + big_word("Parmar", tx, ty + name_size * 1.04, name_size, 7))
+    ry = ty + name_size * 1.04 + 58
     for i, p in enumerate(PHRASES):
         for j, d in enumerate(glyph_paths(p, tx, ry, role_size, "600")):
             hidden = ' opacity="0"' if i else ""
@@ -137,18 +215,13 @@ def hero(name, w, h, name_size, tx, ty, role_size, cols, rows):
 # ---------- link buttons ----------
 
 def button(slug, label, fill, ink, delay):
-    w, h = width(label, 14, "600") + 36, 40
-    css = (".s{animation:s 6s ease-in-out infinite both}"
-           f"@keyframes s{{0%{{transform:translateX(-60px)}}25%,100%{{transform:translateX({n(w + 60)}px)}}}}")
-    defs = (f'<clipPath id="c"><rect width="{n(w)}" height="{h}" rx="11"/></clipPath>'
-            '<linearGradient id="sh"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" '
-            'stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>')
-    body = (f'<rect x=".5" y=".5" width="{n(w - 1)}" height="{h - 1}" rx="10.5" fill="{fill}" '
-            f'stroke="{fill}"/>'
-            f'<g clip-path="url(#c)"><path class="s" style="animation-delay:{delay}s" transform="translate(-60)" '
-            f'd="M14 0H50L36 40H0Z" fill="url(#sh)"/></g>'
-            + text(label, 18, 25, 14, "600", ink))
-    svg(f"btn-{slug}.svg", w, h, label, css, body, defs)
+    w, h = width(label, 15, "800") + 40, 54
+    css = """.j{animation:j 3.6s ease-in-out infinite}
+@keyframes j{0%,30%,100%{transform:none}10%{transform:translateY(-6px) rotate(-2deg)}20%{transform:translateY(2px)}}"""
+    body = (f'<g class="j" style="animation-delay:{delay - 2:.2f}s"><rect x="6" y="11" width="{n(w - 8)}" height="38" rx="12" fill="{INK}"/>'
+            f'<rect x="2" y="8" width="{n(w - 8)}" height="37" rx="12" fill="{fill}" stroke="{INK}" stroke-width="3"/>'
+            + text(label, (w - 4) / 2, 32, 15, "800", ink, "middle") + "</g>")
+    svg(f"btn-{slug}.svg", w, h, label, css, body)
 
 
 # ---------- project cards ----------
@@ -318,8 +391,19 @@ def card(slug, title, about, stat, stat_label, tech, art, p, flip, mobile=False)
     w = 440 if mobile else 880
     tx, tw = (26, 388) if mobile else ((34, 410) if flip else (448, 398))
     y = 192 if mobile else 54
-    t = [text(title, tx, y, 25, "800", p.ink)]
-    y += 30
+    size = 42 if big_width(title, 42) < tw - 60 else 34
+    t, line, first = [], "", 0
+    y += size * .5
+    for word in title.split() + [None]:
+        trial = f"{line} {word}".strip()
+        if word is None or big_width(trial, size) > tw - 60:
+            t.append(big_word(line, tx, y, size, first))
+            first += len(line)
+            line = word
+            y += size * 1.1
+        else:
+            line = trial
+    y += 2 if size == 42 else 4
     for line in wrap(about, 15, "400", tw):
         t.append(text(line, tx, y, 15, "400", p.ink))
         y += 22
@@ -340,8 +424,8 @@ def card(slug, title, about, stat, stat_label, tech, art, p, flip, mobile=False)
     ac = w - 34 if mobile or not flip else 434
     # the arrow sits level with the title, at the end of the text column
     ty = 183 if mobile else 45
-    svg(f"project-{slug}{'-mobile' if mobile else ''}.svg", w, h, f"{title}: {about}", css + ARROW_CSS,
-        panel(w, h, p.bg, p.bg) + f'<g transform="translate({n(ax)} {n(ay)})">{body}</g>' + "".join(t)
+    svg(f"project-{slug}{'-mobile' if mobile else ''}.svg", w, h, f"{title}: {about}", css + ARROW_CSS + STICKER_CSS,
+        panel(w, h, p.bg, p.bg) + sunburst(ax + 205, ay + 72, w, h, p.a if p.ink == WHITE else "#ffffff", .13 if p.ink == WHITE else .35) + f'<g transform="translate({n(ax)} {n(ay)})">{body}</g>' + "".join(t)
         + arrow(ac, ty, p.a if p.ink != WHITE else p.c, WHITE if p.ink != WHITE else INK), defs)
 
 
@@ -358,6 +442,7 @@ def about(name, w, size):
 .b{transform-box:fill-box;transform-origin:bottom;animation:b 2.4s ease-in-out infinite alternate both}
 @keyframes b{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
 .k{animation:k 4.8s ease-in-out infinite both}@keyframes k{0%,40%,100%{opacity:.3}12%{opacity:1}}"""
+    css += STICKER_CSS
     pad = 34 if w > 600 else 26
     b, x, y, lh, k = [], pad, 34 + size, size * 1.62, 0
     space = width(" ", size, "600")
@@ -385,7 +470,7 @@ def about(name, w, size):
     for i, (v, label, color) in enumerate(tiles):
         x0, y0 = pad + (i % cols) * (tw + gap), y + (i // cols) * (th + gap)
         b.append(f'<rect x="{n(x0)}" y="{n(y0)}" width="{n(tw)}" height="{th}" rx="14" fill="{color}"/>')
-        b.append(text(v, x0 + 18, y0 + th / 2 + 3, 34, "800", INK) + text(label, x0 + 18, y0 + th / 2 + 28, 13.5, "600", INK))
+        b.append(big_word(v, x0 + 18, y0 + th / 2 + 6, 42, i * 4) + text(label, x0 + 18, y0 + th / 2 + 32, 13.5, "600", INK))
         rx, ry = x0 + tw - 18, y0 + (20 if cols == 2 else 14)
         if i == 0:  # sorting bars
             for m, bh in enumerate((16, 30, 22, 40, 28)):
@@ -397,18 +482,23 @@ def about(name, w, size):
                          f'fill="{c}" style="animation-delay:-{4.8 - m * .5:.1f}s"/>')
     rows = len(tiles) // cols
     h = y + th * rows + gap * (rows - 1) + pad
-    svg(name, w, h, " ".join(t for t, _ in BIO), css, panel(w, h, "#0c6b6e", "#0c6b6e") + "".join(b))
+    svg(name, w, h, " ".join(t for t, _ in BIO), css, panel(w, h, "#0c6b6e", "#0c6b6e") + sunburst(w * .86, 60, w, h, "#ffffff", .07) + "".join(b))
 
 
 def paper(name, w):
-    css = """.p{animation:p 3.5s ease-in-out infinite alternate both}@keyframes p{to{transform:translateY(62px)}}""" + ARROW_CSS
+    css = """.p{animation:p 3.5s ease-in-out infinite alternate both}@keyframes p{to{transform:translateY(62px)}}.au{transform-box:fill-box;transform-origin:center;animation:au 2.4s ease-in-out infinite}@keyframes au{0%,50%,100%{transform:none}12%{transform:scale(1.12) rotate(-4deg)}25%{transform:scale(1.06) rotate(4deg)}}""" + ARROW_CSS + STICKER_CSS
     b = [f'<rect x="30" y="24" width="72" height="92" rx="8" fill="#fff"/>',
          '<path d="M42 42h48M42 54h40M42 66h48M42 78h30" stroke="#e2a7c0" stroke-width="5" stroke-linecap="round"/>',
          '<rect x="42" y="88" width="48" height="18" rx="3" fill="#c2255c"/>',
          f'<path class="p" d="M22 38h88" stroke="{YELLOW}" stroke-width="4" stroke-linecap="round"/>']
     tx, y = 132, 46
-    b.append(text("Published at ICETS 2025", tx, y, 14, "600", "#ffe45c"))
-    y += 30
+    b.append(text("Published at", tx, y - (8 if w > 600 else 13), 14, "600", "#ffe45c") + big_word("ICETS 2025", tx, y + 30, 32, 0))
+    pw = width("1st author", 14, "800") + 26
+    px, py = (tx + big_width("ICETS 2025", 32) + 18, y + 3) if w > 600 else (tx + width("Published at", 14, "600") + 12, y - 32)
+    b.append(f'<g class="au"><rect x="{n(px + 3)}" y="{n(py + 3)}" width="{n(pw)}" height="28" rx="14" fill="{INK}"/>'
+             f'<rect x="{n(px)}" y="{n(py)}" width="{n(pw)}" height="28" rx="14" fill="#ffe45c" stroke="{INK}" stroke-width="2.5"/>'
+             + text("1st author", px + 13, py + 19, 14, "800", INK) + "</g>")
+    y += 66
     size = 20 if w > 600 else 16
     for line in wrap("Automated Detection of Steel Manufacturing Defects Using Machine Learning Techniques", size, "600",
                      w - tx - (80 if w > 600 else 24)):
@@ -416,8 +506,8 @@ def paper(name, w):
         y += size * 1.4
     h = max(140, y + 14)
     b.append(arrow(w - 44, h / 2 if w > 600 else 41, YELLOW, INK))
-    svg(name, w, h, "Published at ICETS 2025: Automated Detection of Steel Manufacturing Defects", css,
-        panel(w, h, "#c2255c", "#c2255c") + "".join(b))
+    svg(name, w, h, "Published at ICETS 2025, 1st author: Automated Detection of Steel Manufacturing Defects", css,
+        panel(w, h, "#c2255c", "#c2255c") + sunburst(66, 70, w, h, "#ffb3d1", .16) + "".join(b))
 
 
 # ---------- tech stack ----------
@@ -449,13 +539,13 @@ def readable(color):
 def stack(name, w, label_w):
     """Each group is a belt of tags that never stops; neighbouring belts run in opposite directions."""
     fill, ch, fs, gap, pad = "#1c1e20", 46, 17, 12, 26
-    css, defs, b, y = "", "", [], 26
+    css, defs, b, y = STICKER_CSS, "", [], 26
     left = pad + label_w
-    for k, ((group, items), tint) in enumerate(zip(STACK, ("#ff8fc7", "#6cc4ff", "#7fe0a7", "#ffd23f", "#ff9a6b"))):
+    for k, (group, items) in enumerate(STACK):
         if label_w:
-            b.append(text(group, pad, y + 29, 17, "800", tint))
+            b.append(big_word(group, pad, y + 31, 20, k * 3))
         else:
-            b.append(text(group, pad, y + 12, 17, "800", tint))
+            b.append(big_word(group, pad, y + 12, 20, k * 3))
             y += 26
         x, chips = 0, []
         for m, (t, color) in enumerate(items):
@@ -481,37 +571,47 @@ def stack(name, w, label_w):
 
 # ---------- section titles ----------
 
-def title(slug, label):
-    """Letters on coloured tiles that hop in a wave."""
-    colors = [ORANGE, "#ffc53d", "#12805a", "#1f6fc4", "#c2255c", "#7b3a8c"]
-    css = (".t{transform-box:fill-box;transform-origin:center;animation:t 2.8s ease-in-out infinite}"
-           "@keyframes t{0%,40%,100%{transform:none}14%{transform:translateY(-11px) rotate(-7deg)}"
-           "26%{transform:translateY(2px) rotate(3deg)}}")
-    size, x, k, b = 46, 4, 0, []
-    for c in label.upper():
-        if c == " ":
-            x += 20
-            continue
-        color = colors[k % len(colors)]
-        b.append(f'<g class="t" style="animation-delay:{k * .1:.1f}s"><rect x="{x}" y="16" width="{size}" height="{size}" rx="11" '
-                 f'fill="{color}"/>' + text(c, x + size / 2, 49, 28, "800", readable(color), "middle") + "</g>")
-        x += size + 5
-        k += 1
-    svg(f"title-{slug}.svg", x, 70, label, css, "".join(b))
+TITLES = [("About me", "#0f8a8d", "#7be0e0"), ("Projects", "#7b3a8c", "#ffb3d1"), ("Tech stack", "#1f6fc4", "#9ad4ff"),
+          ("GitHub activity", "#12805a", "#b6f0a0"), ("Profile views", "#c2255c", "#ffc46b")]
+
+
+def title(label, bg, ray, mobile):
+    """Section banner in the same style as the name."""
+    w, h, size = (440, 92, 44) if mobile else (880, 124, 66)
+    size = min(size, size * (w - 90) / big_width(label, size))
+    x = (w - big_width(label, size)) / 2
+    side = max(x / 2, 20)
+    spots = [(side, h * .3, "#ffe45c"), (w - side, h * .66, "#ffffff")]
+    if not mobile:
+        spots += [(side * .45, h * .74, "#ffb3d1"), (w - side * .5, h * .26, "#8fe3ff")]
+    svg(f"title-{label.lower().replace(' ', '-')}{'-mobile' if mobile else ''}.svg", w, h, label, STICKER_CSS,
+        panel(w, h, bg, bg) + sunburst(w / 2, h / 2, w, h, ray, .2) + floaters(spots)
+        + big_word(label, x, h / 2 + size * .33, size, 0))
 
 
 # ---------- contribution activity ----------
 
-def fetch_days():
-    q = ('{user(login:"%s"){contributionsCollection{contributionCalendar{weeks{contributionDays'
-         '{contributionCount date}}}}}}' % USER)
-    req = urllib.request.Request("https://api.github.com/graphql", json.dumps({"query": q}).encode(),
+def graphql(query):
+    req = urllib.request.Request("https://api.github.com/graphql", json.dumps({"query": query}).encode(),
                                  {"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "User-Agent": "readme-build"})
     with urllib.request.urlopen(req, timeout=30) as r:
         data = json.load(r)
     if data.get("errors"):
         sys.exit(f"GitHub API error: {data['errors']}")
-    return data["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
+    return data["data"]["user"]
+
+
+def fetch_days():
+    """Every day since the account was created. The API returns at most one year per request field."""
+    joined = dt.date.fromisoformat(graphql('{user(login:"%s"){createdAt}}' % USER)["createdAt"][:10])
+    today = dt.datetime.now(dt.timezone.utc).date()
+    fields = " ".join(
+        f'y{y}:contributionsCollection(from:"{y}-01-01T00:00:00Z",to:"{min(today, dt.date(y, 12, 31))}T23:59:59Z")'
+        "{contributionCalendar{weeks{contributionDays{contributionCount date}}}}" for y in range(joined.year, today.year + 1))
+    user = graphql('{user(login:"%s"){%s}}' % (USER, fields))
+    found = {dt.date.fromisoformat(d["date"]): d["contributionCount"]
+             for c in user.values() for wk in c["contributionCalendar"]["weeks"] for d in wk["contributionDays"]}
+    return {d: found[d] for d in sorted(found) if joined <= d <= today}
 
 
 def day(d, year=True):
@@ -548,19 +648,19 @@ def streaks(counts):
     return current, max(runs, key=lambda r: r[1] - r[0], default=None)
 
 
-def activity(name, w, weeks, all_days, per_row):
-    counts = [d["contributionCount"] for d in all_days]
-    dates = [dt.date.fromisoformat(d["date"]) for d in all_days]
+def activity(name, w, history, week_count, per_row):
+    dates, counts = list(history), list(history.values())
     current, longest = streaks(counts)
     best = counts.index(max(counts))
     runs = [(length(r), "day" if length(r) == 1 else "days", span(dates, r)) for r in (current, longest)]
-    stats = [(f"{sum(counts):,}", "", "contributions", f"{dates[0]:%b %Y} to {dates[-1]:%b %Y}"),
+    stats = [(f"{sum(counts):,}", "", "contributions", f"since {dates[0]:%b %Y}"),
              (str(runs[0][0]), runs[0][1], "current streak", runs[0][2]),
              (str(runs[1][0]), runs[1][1], "longest streak", runs[1][2]),
              (str(counts[best]), "", "most in one day", day(dates[best]))]
     css = """.w{animation:w 5s ease-in-out infinite both}
 @keyframes w{0%,30%,100%{opacity:.72}12%{opacity:1}}
 .i{transform-box:fill-box}
+""" + STICKER_CSS + """.yr{transform-origin:left;animation:yr 7s cubic-bezier(.2,.8,.2,1) infinite}@keyframes yr{0%{transform:scaleX(0)}18%,100%{transform:none}}
 .sq{animation:sq 2.7s ease-in-out infinite}@keyframes sq{0%,60%,100%{opacity:.25}20%{opacity:1}}
 .fl{transform-origin:50% 100%;animation:fl .9s ease-in-out infinite alternate}
 @keyframes fl{0%{transform:scale(1,.9) skewX(-5deg)}50%{transform:scale(.93,1.08) skewX(3deg)}100%{transform:scale(1.05,.95) skewX(6deg)}}
@@ -584,23 +684,48 @@ def activity(name, w, weeks, all_days, per_row):
         color = ("#ffd23f", "#ff9a5c", "#ffb3d1", "#9ad4ff")[i]
         b.append(f'<rect x="{n(x)}" y="{n(y)}" width="{n(tw)}" height="{th}" rx="16" fill="{color}"/>'
                  f'<g transform="translate({n(x + tw - 56)} {n(y + 16)})">{icons[i]}</g>')
-        b.append(text(v, x + 16, y + 52, 44, "800", INK))
+        vs = min(44, 44 * (tw - 84) / big_width(v, 44))  # long totals shrink to clear the icon
+        b.append(big_word(v, x + 16, y + 54, vs, i * 3))
         if unit:
-            b.append(text(unit, x + 22 + width(v, 44, "800"), y + 52, 17, "800", INK))
+            b.append(text(unit, x + 22 + big_width(v, vs), y + 54, 16, "800", INK))
         b.append(text(label, x + 16, y + 80, 15.5, "600", INK))
         b.append(f'<rect x="{n(x + 12)}" y="{n(y + 95)}" width="{n(width(when, 12.5, "600") + 20)}" height="27" rx="13.5" fill="{INK}"/>'
                  + text(when, x + 22, y + 113, 12.5, "600", color))
-    top = pad + ((len(stats) - 1) // per_row + 1) * (th + gap) + 10
+    y = pad + ((len(stats) - 1) // per_row + 1) * (th + gap) + 16
+
+    # one bar per year on GitHub
+    years = {}
+    for d, c in history.items():
+        years[d.year] = years.get(d.year, 0) + c
+    b.append(text("Year by year", pad, y + 12, 15, "600"))
+    y += 28
+    bar_w = w - 2 * pad - 50
+    for i, (yr, total) in enumerate(years.items()):
+        color = ("#ffd23f", "#ff9a5c", "#ffb3d1", "#9ad4ff", "#8ee6a8")[i % 5]
+        size = max(6, (bar_w - 60) * total / max(max(years.values()), 1))
+        b.append(text(str(yr), pad, y + 15, 14, "600")
+                 + f'<rect x="{pad + 50}" y="{y}" width="{n(bar_w)}" height="20" rx="6" fill="#1c4738"/>'
+                 + f'<rect class="i yr" style="animation-delay:{i * .15 - 1.5:.2f}s" x="{pad + 50}" y="{y}" width="{n(size)}" height="20" rx="6" fill="{color}"/>'
+                 + text(f"{total:,}", pad + 58 + size, y + 15, 14, "600"))
+        y += 27
+    y += 16
+    b.append(text(f"Last {'12' if week_count > 26 else '6'} months", pad, y + 12, 15, "600"))
+    top = y + 26
+
+    # calendar columns run Sunday to Saturday
+    first = dates[-1] - dt.timedelta(days=dates[-1].isoweekday() % 7 + 7 * (week_count - 1))
+    weeks = [[first + dt.timedelta(days=7 * k + m) for m in range(7)] for k in range(week_count)]
     step = (w - 2 * pad + 3) / len(weeks)
     size = step - 3
     ramp = ["#1c4738", "#2f8a5b", "#8ccf4d", YELLOW, ORANGE]
-    active = sorted(c for c in counts if c)
+    active = sorted(c for d, c in history.items() if c and d >= first)
     cuts = [active[len(active) * q // 4] for q in (1, 2, 3)] if active else [1, 1, 1]
     for i, week in enumerate(weeks):
         cells = []
-        for d in week["contributionDays"]:
-            c = d["contributionCount"]
-            row = dt.date.fromisoformat(d["date"]).isoweekday() % 7
+        for row, d in enumerate(week):
+            if d > dates[-1]:
+                continue
+            c = history.get(d, 0)
             level = 0 if not c else 1 + sum(c >= q for q in cuts)
             cells.append(f'<rect x="{n(pad + i * step)}" y="{n(top + row * step)}" width="{n(size)}" height="{n(size)}" '
                          f'rx="{n(size * .25)}" fill="{ramp[level]}"/>')
@@ -610,10 +735,9 @@ def activity(name, w, weeks, all_days, per_row):
 
 
 def build_activity():
-    weeks = fetch_days()
-    days = [d for wk in weeks for d in wk["contributionDays"]]
-    activity("activity.svg", 880, weeks, days, 4)
-    activity("activity-mobile.svg", 440, weeks[-26:], days, 2)
+    history = fetch_days()
+    activity("activity.svg", 880, history, 53, 4)
+    activity("activity-mobile.svg", 440, history, 26, 2)
 
 
 # ---------- profile views ----------
@@ -640,14 +764,14 @@ def views(name, w, count):
     css = """.p{animation:p 6s ease-in-out infinite}
 @keyframes p{0%,18%,100%{transform:translate(0,0)}24%,42%{transform:translate(13px,5px)}50%,66%{transform:translate(-13px,3px)}74%,88%{transform:translate(6px,-9px)}}
 .l{transform-box:fill-box;transform-origin:center;animation:l 6s linear infinite}
-@keyframes l{0%,45%,49%,91%,95%,100%{transform:scaleY(1)}47%,93%{transform:scaleY(.06)}}"""
+@keyframes l{0%,45%,49%,91%,95%,100%{transform:scaleY(1)}47%,93%{transform:scaleY(.06)}}""" + STICKER_CSS
     b = []
     for x in (76, 152):
         b.append(f'<g class="l"><ellipse cx="{x}" cy="80" rx="33" ry="42" fill="#fff" stroke="{INK}" stroke-width="4"/>'
                  f'<g class="p"><circle cx="{x}" cy="80" r="15" fill="{INK}"/><circle cx="{x + 5}" cy="74" r="5" fill="#fff"/></g></g>')
     tx = 212
-    b.append(text("Profile views", tx, 78, 26, "800", INK))
-    b.append(text(f"as of {day(dt.date.today())}", tx, 104, 14, "600", INK))
+    b.append(big_word("Views", tx, 88, 52, 0))
+    b.append(text(f"as of {day(dt.date.today())}", tx, 118, 14, "600", INK))
     total = len(digits) * (dw + 6) - 6
     x, y = ((w - total) / 2, 142) if mobile else (w - 34 - total, (h - dh) / 2)
     defs = ""
@@ -662,7 +786,7 @@ def views(name, w, count):
         b.append(f'<rect x="{n(x)}" y="{n(y)}" width="{n(dw)}" height="{dh}" rx="12" fill="{tiles[i % len(tiles)]}"/>'
                  f'<g clip-path="url(#v{i})"><g class="d{i}">{strip}</g></g>')
         x += dw + 6
-    svg(name, w, h, f"{count:,} profile views", css, panel(w, h, "#ffc53d", "#ffc53d") + "".join(b), defs)
+    svg(name, w, h, f"{count:,} profile views", css, panel(w, h, "#ffc53d", "#ffc53d") + sunburst(114, 80, w, h, "#ffffff", .3) + "".join(b), defs)
 
 
 def build_views():
@@ -675,8 +799,8 @@ def build_views():
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     if "activity" not in sys.argv[1:]:
-        hero("hero.svg", 880, 330, 50, 40, 136, 21, (522, 667, 812), (85, 165, 245))
-        hero("hero-mobile.svg", 440, 430, 47, 26, 82, 21, (74, 220, 366), (262, 322, 382))
+        hero("hero.svg", 880, 412, 84, 40, 154, 21, (522, 667, 812), (116, 206, 296))
+        hero("hero-mobile.svg", 440, 602, 84, 26, 146, 21, (74, 220, 366), (434, 494, 554))
         for i, b in enumerate([("portfolio", "Portfolio", ORANGE, INK), ("linkedin", "LinkedIn", "#0a66c2", WHITE),
                                ("leetcode", "LeetCode", "#ffc53d", INK), ("x", "Twitter / X", "#0b6b45", WHITE),
                                ("email", "Email", "#b42335", WHITE)]):
@@ -688,9 +812,10 @@ if __name__ == "__main__":
         for i, c in enumerate(CARDS):
             card(*c, flip=i % 2 == 1)
             card(*c, flip=False, mobile=True)
-        for t in ("About me", "Projects", "Tech stack", "GitHub activity", "Profile views"):
-            title(t.lower().replace(" ", "-"), t)
-        stack("stack.svg", 880, 124)
+        for t in TITLES:
+            title(*t, mobile=False)
+            title(*t, mobile=True)
+        stack("stack.svg", 880, 140)
         stack("stack-mobile.svg", 440, 0)
     build_activity()
     build_views()
