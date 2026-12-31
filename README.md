@@ -87,6 +87,13 @@
     <img src="assets/activity.svg" width="100%" alt="GitHub contribution graph for the past year">
   </picture>
 
+<h3><img src="assets/title-profile-views.svg" height="58" alt="Profile views"></h3>
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/views-mobile.svg">
+  <img src="assets/views.svg" width="100%" alt="Animated profile view counter, refreshed daily">
+</picture>
+
 <p align="center">
-  <img src="https://komarev.com/ghpvc/?username=pranjalparmar23&label=Profile%20views&color=ff7a45&style=flat" alt="Profile views">
+  <img src="https://komarev.com/ghpvc/?username=pranjalparmar23&label=Live%20count&color=c2255c&style=for-the-badge" height="36" alt="Live profile view count">
 </p>

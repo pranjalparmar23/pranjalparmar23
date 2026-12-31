@@ -1,4 +1,4 @@
-name: Refresh activity graph
+name: Refresh activity and views
 
 on:
   schedule:
@@ -16,10 +16,10 @@ jobs:
       - run: python3 scripts/build.py activity
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Commit if the graph changed
+      - name: Commit if anything changed
         run: |
           git diff --quiet -- assets && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: refresh activity graph" -- assets
+          git commit -m "chore: refresh activity and views" -- assets
           git push

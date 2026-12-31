@@ -1,7 +1,7 @@
 """Builds the animated SVGs used by the profile README.
 
     python scripts/build.py            rebuild everything
-    python scripts/build.py activity   only the contribution graph (daily workflow)
+    python scripts/build.py activity   only the contribution graph and view count (daily workflow)
 
 The activity graph needs GITHUB_TOKEN. Standard library only.
 Text is drawn as outlines because GitHub blocks web fonts inside images.
@@ -10,6 +10,7 @@ import datetime as dt
 import json
 import os
 import pathlib
+import re
 import sys
 import urllib.request
 
@@ -513,22 +514,55 @@ def fetch_days():
     return data["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
 
 
+def day(d, year=True):
+    return f"{d.day} {d:%b}" + (f" {d.year}" if year else "")
+
+
+def span(dates, run):
+    """Readable date range for a (first, last) index pair, or for no streak at all."""
+    if run is None:
+        return "no active streak"
+    a, b = dates[run[0]], dates[run[1]]
+    return day(a) if a == b else f"{day(a, a.year != b.year)} to {day(b)}"
+
+
+def days(run):
+    count = run[1] - run[0] + 1 if run else 0
+    return f"{count} day{'' if count == 1 else 's'}"
+
+
+def streaks(counts):
+    """(first, last) indexes of the current and the longest streak."""
+    runs, start = [], None
+    for i, c in enumerate(counts + [0]):
+        if c and start is None:
+            start = i
+        elif not c and start is not None:
+            runs.append((start, i - 1))
+            start = None
+    # today may not have a contribution yet, so a streak ending yesterday still counts
+    current = runs[-1] if runs and runs[-1][1] >= len(counts) - 2 else None
+    return current, max(runs, key=lambda r: r[1] - r[0], default=None)
+
+
 def activity(name, w, weeks, all_days, per_row):
     counts = [d["contributionCount"] for d in all_days]
-    longest = run = 0
-    for c in counts:
-        run = run + 1 if c else 0
-        longest = max(longest, run)
-    stats = [(f"{sum(counts):,}", "contributions in the last year"), (str(sum(c > 0 for c in counts)), "active days"),
-             (str(longest), "days in longest streak"), (str(max(counts)), "most in one day")]
+    dates = [dt.date.fromisoformat(d["date"]) for d in all_days]
+    current, longest = streaks(counts)
+    best = counts.index(max(counts))
+    stats = [(f"{sum(counts):,}", "contributions", span(dates, (0, len(dates) - 1))),
+             (days(current), "current streak", span(dates, current)),
+             (days(longest), "longest streak", span(dates, longest)),
+             (str(counts[best]), "most in one day", day(dates[best]))]
     css = """.w{animation:w 5s ease-in-out infinite both}
 @keyframes w{0%,30%,100%{opacity:.72}12%{opacity:1}}"""
     b, pad = [], 26
     col = (w - 2 * pad) / per_row
-    for i, (v, label) in enumerate(stats):
-        x, y = pad + (i % per_row) * col, 56 + (i // per_row) * 70
-        b.append(text(v, x, y, 32, "800", (YELLOW, "#ff9a6b", "#8ee6a8", "#8fd0ff")[i]) + text(label, x, y + 21, 12.5, "400", "#cfe5da"))
-    top = 56 + ((len(stats) - 1) // per_row) * 70 + 46
+    for i, (v, label, when) in enumerate(stats):
+        x, y = pad + (i % per_row) * col, 56 + (i // per_row) * 92
+        b.append(text(v, x, y, 30, "800", (YELLOW, "#ff9a6b", "#8ee6a8", "#8fd0ff")[i]) + text(label, x, y + 22, 14, "600")
+                 + text(when, x, y + 41, 12.5, "400", "#cfe5da"))
+    top = 56 + ((len(stats) - 1) // per_row) * 92 + 66
     step = (w - 2 * pad + 3) / len(weeks)
     size = step - 3
     ramp = ["#1c4738", "#2f8a5b", "#8ccf4d", YELLOW, ORANGE]
@@ -544,7 +578,7 @@ def activity(name, w, weeks, all_days, per_row):
                          f'rx="{n(size * .25)}" fill="{ramp[level]}"/>')
         b.append(f'<g class="w" style="animation-delay:{i * 2.6 / len(weeks):.2f}s">{"".join(cells)}</g>')
     h = top + 7 * step + 22
-    svg(name, w, h, "GitHub activity: " + ", ".join(f"{v} {t}" for v, t in stats), css, panel(w, h, "#12352a", "#12352a") + "".join(b))
+    svg(name, w, h, "GitHub activity: " + ", ".join(f"{v} {t} ({d})" for v, t, d in stats), css, panel(w, h, "#12352a", "#12352a") + "".join(b))
 
 
 def build_activity():
@@ -552,6 +586,62 @@ def build_activity():
     days = [d for wk in weeks for d in wk["contributionDays"]]
     activity("activity.svg", 880, weeks, days, 4)
     activity("activity-mobile.svg", 440, weeks[-26:], days, 2)
+
+
+# ---------- profile views ----------
+
+def fetch_views():
+    """Current count from the komarev badge, or None so the last graphic is kept."""
+    try:
+        req = urllib.request.Request(f"https://komarev.com/ghpvc/?username={USER}", headers={"User-Agent": "readme-build"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            found = re.findall(r">\s*([\d,]+)\s*</text>", r.read().decode())
+        return int(found[-1].replace(",", "")) if found else None
+    except OSError as e:
+        print(f"profile views not refreshed: {e}")
+        return None
+
+
+def views(name, w, count):
+    """Watching eyes and a counter whose digits roll up to the number."""
+    mobile = w < 600
+    h, dw, dh = (250 if mobile else 160), (60 if mobile else 66), 84
+    digits = str(count)
+    if mobile:
+        dw = min(dw, (w - 52) / len(digits) - 6)
+    css = """.p{animation:p 6s ease-in-out infinite}
+@keyframes p{0%,18%,100%{transform:translate(0,0)}24%,42%{transform:translate(13px,5px)}50%,66%{transform:translate(-13px,3px)}74%,88%{transform:translate(6px,-9px)}}
+.l{transform-box:fill-box;transform-origin:center;animation:l 6s linear infinite}
+@keyframes l{0%,45%,49%,91%,95%,100%{transform:scaleY(1)}47%,93%{transform:scaleY(.06)}}"""
+    b = []
+    for x in (76, 152):
+        b.append(f'<g class="l"><ellipse cx="{x}" cy="80" rx="33" ry="42" fill="#fff" stroke="{INK}" stroke-width="4"/>'
+                 f'<g class="p"><circle cx="{x}" cy="80" r="15" fill="{INK}"/><circle cx="{x + 5}" cy="74" r="5" fill="#fff"/></g></g>')
+    tx = 212
+    b.append(text("Profile views", tx, 78, 26, "800", INK))
+    b.append(text(f"as of {day(dt.date.today())}", tx, 104, 14, "600", INK))
+    total = len(digits) * (dw + 6) - 6
+    x, y = ((w - total) / 2, 142) if mobile else (w - 34 - total, (h - dh) / 2)
+    defs = ""
+    tiles = ("#c2255c", "#1f6fc4", "#12805a", "#b42335", "#7b3a8c", "#0c6b6e")
+    for i, c in enumerate(digits):
+        roll = int(c) + 10  # one full turn, then up to the digit
+        css += (f".d{i}{{animation:d{i} 8s cubic-bezier(.3,0,.1,1) infinite;animation-delay:{-5 + i * .18:.2f}s}}"
+                f"@keyframes d{i}{{0%{{transform:translateY({roll * dh}px)}}32%,100%{{transform:none}}}}")
+        defs += f'<clipPath id="v{i}"><rect x="{n(x)}" y="{n(y)}" width="{n(dw)}" height="{dh}" rx="12"/></clipPath>'
+        strip = "".join(text(str((int(c) - m) % 10), x + dw / 2, y + 60 - m * dh, 50, "800", WHITE, "middle")
+                        for m in range(roll + 1))
+        b.append(f'<rect x="{n(x)}" y="{n(y)}" width="{n(dw)}" height="{dh}" rx="12" fill="{tiles[i % len(tiles)]}"/>'
+                 f'<g clip-path="url(#v{i})"><g class="d{i}">{strip}</g></g>')
+        x += dw + 6
+    svg(name, w, h, f"{count:,} profile views", css, panel(w, h, "#ffc53d", "#ffc53d") + "".join(b), defs)
+
+
+def build_views():
+    count = fetch_views()
+    if count is not None:
+        views("views.svg", 880, count)
+        views("views-mobile.svg", 440, count)
 
 
 if __name__ == "__main__":
@@ -570,8 +660,9 @@ if __name__ == "__main__":
         for i, c in enumerate(CARDS):
             card(*c, flip=i % 2 == 1)
             card(*c, flip=False, mobile=True)
-        for t in ("About me", "Projects", "Tech stack", "GitHub activity"):
+        for t in ("About me", "Projects", "Tech stack", "GitHub activity", "Profile views"):
             title(t.lower().replace(" ", "-"), t)
         stack("stack.svg", 880, 124)
         stack("stack-mobile.svg", 440, 0)
     build_activity()
+    build_views()
