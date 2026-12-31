@@ -23,9 +23,9 @@ INK, ORANGE, YELLOW = "#2a0f05", "#ff7a45", "#ffd23f"
 WHITE, LINE = "#ffffff", "#3a3d40"
 
 
-INK2, WINE, CREAM, CORAL, GOLD, GREEN = "#241222", "#4a1535", "#f4efe9", "#ff8a6b", "#ffd479", "#8be0b4"
+INK2, FOREST, CREAM, LEAF, GOLD, GREEN = "#0b1f17", "#0d3f2b", "#eef6ef", "#3ddc84", "#ffd479", "#8be0b4"
 TYPE, TYPE_DARK = "#4ade80", "#12703a"  # typed letters on dark and on cream panels
-SCREEN, RULE = "#170b16", "#3d2438"  # editor background and hairlines
+SCREEN, RULE = "#06130d", "#1e4031"  # editor background and hairlines
 CW = .6  # every JetBrains Mono character is 0.6 em wide
 
 
@@ -96,7 +96,7 @@ def appear(cls, at, move=""):
             f"@keyframes {cls}{{0%,{at}%{{{hidden}}}{at + 2}%,96%{{opacity:1;transform:none}}100%{{{hidden}}}}}")
 
 
-CODE = [("while not solved:", 0, "#ff9d7a"), ("plan()", 1, "#ffd479"), ("build()", 1, "#ffd479"), ("test()", 1, "#ffd479"),
+CODE = [("while not solved:", 0, "#b8e04a"), ("plan()", 1, "#ffd479"), ("build()", 1, "#ffd479"), ("test()", 1, "#ffd479"),
         ("ship()", 0, "#8be0b4")]
 CHECKS = ["Agents", "API", "Interface"]
 
@@ -115,17 +115,17 @@ def coder():
 @keyframes climb{0%,52%{stroke-dashoffset:100}70%,96%{stroke-dashoffset:0}100%{stroke-dashoffset:100}}
 .car{animation:car 1s steps(1) infinite}@keyframes car{50%{opacity:0}}
 """
-    b = ['<circle cx="220" cy="176" r="168" fill="#ff7a59" fill-opacity=".16"/><circle cx="220" cy="176" r="124" fill="#ff7a59" fill-opacity=".14"/>']
+    b = ['<circle cx="220" cy="176" r="168" fill="#2fbf71" fill-opacity=".16"/><circle cx="220" cy="176" r="124" fill="#2fbf71" fill-opacity=".14"/>']
     # desk and what stands on it
     b.append('<rect x="8" y="296" width="424" height="13" rx="4" fill="#d98a5b"/><path d="M34 309v110M406 309v110" stroke="#a9623d" stroke-width="10"/>')
-    b.append('<path d="M196 252h48l6 44h-60z" fill="#1a0a18"/>')
+    b.append('<path d="M196 252h48l6 44h-60z" fill="#04100b"/>')
     b.append('<path d="M46 268c-20-10-24-34-20-50 14 8 24 24 22 46M50 266c-4-24 8-44 24-52 4 20-4 42-20 54" fill="#3fa37a"/>'
              '<path d="M32 264h36l-5 32H37z" fill="#f2c14e"/>')
     b.append('<path d="M374 272h28v16a8 8 0 0 1-8 8h-12a8 8 0 0 1-8-8z" fill="#fff"/><path d="M402 276h5a6 6 0 0 1 0 12h-5" fill="none" stroke="#fff" stroke-width="3.5"/>'
              '<path class="stm" d="M383 266c-5-8 5-12 0-22M393 266c-5-8 5-12 0-22" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/>')
     # monitor
-    b.append('<rect x="40" y="38" width="360" height="218" rx="14" fill="#1a0a18"/><rect x="48" y="46" width="344" height="202" rx="8" fill="#2b1429"/>'
-             '<path d="M246 46v202" stroke="#4b2a47" stroke-width="1.5"/>')
+    b.append('<rect x="40" y="38" width="360" height="218" rx="14" fill="#04100b"/><rect x="48" y="46" width="344" height="202" rx="8" fill="#0a2419"/>'
+             '<path d="M246 46v202" stroke="#1d4a36" stroke-width="1.5"/>')
     for i, (line, indent, color) in enumerate(CODE):
         x, y = 64 + indent * 18, 78 + i * 27
         css += appear(f"c{i}", 3 + i * 8, "translateX(-6px)")
@@ -135,7 +135,7 @@ def coder():
     for i, label in enumerate(CHECKS):
         y = 78 + i * 27
         css += appear(f"k{i}", 44 + i * 5, "translateY(4px)")
-        b.append(f'<circle cx="269" cy="{y - 5}" r="8.5" fill="none" stroke="#6b4566" stroke-width="2"/>'
+        b.append(f'<circle cx="269" cy="{y - 5}" r="8.5" fill="none" stroke="#3f7a5e" stroke-width="2"/>'
                  f'<g class="k{i}"><circle cx="269" cy="{y - 5}" r="9.5" fill="#3fa37a"/><path d="M264.500 {y - 5}l3.500 3.500 6-7" fill="none" '
                  f'stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>' + text(label, 287, y, 14.5, "600"))
     b.append('<path class="climb" pathLength="100" d="M264 206L286 198 306 202 328 182 348 178 376 154" fill="none" stroke="#ffd479" '
@@ -151,10 +151,10 @@ def coder():
              f'<path d="M220 372v46" stroke="{dark}" stroke-width="2.5"/>')
     hair = "#1d0d14"
     b.append(f'<g class="hd"><path d="M220 196c-31 0-47 23-46 52 1 27-9 44-13 66-4 24 8 44 24 46 8 8 21 3 28-3 8 9 22 8 29 1 17 3 33-16 32-40-1-26-9-42-8-68 1-31-15-54-46-54z" fill="{hair}"/>'
-             '<path d="M197 222c-9 26 2 48-9 74-5 14-4 30 2 42M220 214c-4 34 4 62-2 92-2 12 0 24 2 34M243 224c8 28-2 46 7 72 5 14 4 28-1 40" fill="none" stroke="#57303a" stroke-width="2.5" stroke-linecap="round"/>'
+             '<path d="M197 222c-9 26 2 48-9 74-5 14-4 30 2 42M220 214c-4 34 4 62-2 92-2 12 0 24 2 34M243 224c8 28-2 46 7 72 5 14 4 28-1 40" fill="none" stroke="#3c4a3c" stroke-width="2.5" stroke-linecap="round"/>'
              '<path d="M175 250c-4-40 16-62 45-62s49 22 45 62" fill="none" stroke="#f2c14e" stroke-width="7"/>'
              '<rect x="165" y="238" width="17" height="36" rx="8.5" fill="#f2c14e"/><rect x="258" y="238" width="17" height="36" rx="8.5" fill="#f2c14e"/></g>')
-    b.append('<path d="M150 440v-42c0-14 10-22 24-22h92c14 0 24 8 24 22v42z" fill="#7d2c4d"/>')
+    b.append('<path d="M150 440v-42c0-14 10-22 24-22h92c14 0 24 8 24 22v42z" fill="#1f7a4d"/>')
     return css, "".join(b)
 
 
@@ -167,10 +167,10 @@ def hero(name, w, h, name_size, tx, ty, role_size, sx, sy):
     lines = [("Pranjal", ty), ("Parmar", ty + name_size * 1.04)]
     d = "".join("".join(glyph_paths(t, tx, y, name_size, "800")) for t, y in lines)
     defs = (f'<clipPath id="c"><rect width="{w}" height="{h}" rx="18"/></clipPath>')
-    b = [panel(w, h, "#4a1535", "#4a1535"), f'<g clip-path="url(#c)"><g transform="translate({sx} {sy})">{scene}</g></g>']
+    b = [panel(w, h, "#0d3f2b", "#0d3f2b"), f'<g clip-path="url(#c)"><g transform="translate({sx} {sy})">{scene}</g></g>']
     b.append(text("Hi, I'm", tx, ty - name_size * 1.05, 22, "600", "#ffd479"))
     b.append(f'<path d="{d}" fill="{TYPE}"/>')
-    extra, covers = letters("n", [(word, tx, y) for word, y in lines], name_size, .2, "#4a1535", TYPE)
+    extra, covers = letters("n", [(word, tx, y) for word, y in lines], name_size, .2, "#0d3f2b", TYPE)
     css += extra
     b += covers
     ry = ty + name_size * 1.04 + 56
@@ -180,7 +180,7 @@ def hero(name, w, h, name_size, tx, ty, role_size, sx, sy):
             b.append(f'<path class="t" fill="#ffd479"{hidden} style="animation-delay:{i * slot + j * .04 - 1.6:.2f}s" d="{g}"/>')
     ny = ry + role_size * 1.95
     for line in ("I build agents that plan, use tools and", "check their work, and the apps around them."):
-        b.append(text(line, tx, ny, role_size * .74, "400", "#f6dfe8"))
+        b.append(text(line, tx, ny, role_size * .74, "400", "#d8efe0"))
         ny += role_size * 1.2
     svg(name, w, h, "Pranjal Parmar, AI Engineer and Frontend Developer, writing code at her desk until every check passes", css, "".join(b), defs)
 
@@ -279,8 +279,8 @@ def title(label, command, mobile):
     cw = len(line) * fs * CW
     x = w - pad - cw - 6
     base = h / 2 + size * .35
-    css, cover = typed("t", x + fs * 1.2, h / 2 - fs * .85, cw - fs * 1.2, fs * 1.6, len(command), 4, 22, WINE, 9)
-    b = (panel(w, h, WINE, WINE, 14) + text(label, pad, base, size, "800")
+    css, cover = typed("t", x + fs * 1.2, h / 2 - fs * .85, cw - fs * 1.2, fs * 1.6, len(command), 4, 22, FOREST, 9)
+    b = (panel(w, h, FOREST, FOREST, 14) + text(label, pad, base, size, "800")
          + text(line, x, h / 2 + fs * .35, fs, "600", GOLD) + cover)
     svg(f"title-{label.lower().replace(' ', '-')}{'-mobile' if mobile else ''}.svg", w, h, label, css, b)
 
@@ -303,7 +303,7 @@ def about(name, w, size):
 
     def mark(a, b):
         marks.append(f'<rect class="u" x="{n(a - 4)}" y="{n(y - size * .95)}" width="{n(b - a + 8)}" height="{n(size * 1.32)}" rx="4" '
-                     f'fill="#ffc9b3" style="animation-delay:{k * .9 - 2:.1f}s"/>')
+                     f'fill="#b5ebc6" style="animation-delay:{k * .9 - 2:.1f}s"/>')
     for phrase, key in BIO:
         start = None
         for word in phrase.split():
@@ -332,12 +332,12 @@ def about(name, w, size):
         for i, (v, label) in enumerate(FACTS):
             x0 = pad + i * col
             b.append(f'<path d="M{n(x0)} {n(y)}h{n(col - 24)}" stroke="{INK2}" stroke-width="2"/>'
-                     + text(v, x0, y + 46, 34, "800", INK2) + text(label, x0, y + 72, 15, "400", "#5b4456"))
+                     + text(v, x0, y + 46, 34, "800", INK2) + text(label, x0, y + 72, 15, "400", "#3f5a4c"))
         h = y + 72 + pad
     else:
         for i, (v, label) in enumerate(FACTS):
             b.append(f'<path d="M{pad} {n(y)}H{w - pad}" stroke="{INK2}" stroke-width="1.5"/>' + text(v, pad, y + 38, 26, "800", INK2)
-                     + text(label, w - pad, y + 36, 13, "400", "#5b4456", "end"))
+                     + text(label, w - pad, y + 36, 13, "400", "#3f5a4c", "end"))
             y += 58
         h = y + 8
     svg(name, w, h, " ".join(t for t, _ in BIO), css, panel(w, h, CREAM, CREAM) + "".join(marks + words + b))
@@ -359,7 +359,7 @@ def scan(x, y, w, h):
         b.append(f'<g transform="translate({n(cx)} {n(cy)})"><path d="{d}" fill="none" stroke="#20262b" stroke-width="2.5" stroke-linecap="round" '
                  f'stroke-linejoin="round"/><rect class="x" x="-25" y="-24" width="50" height="48" fill="none" stroke="{GOLD}" stroke-width="2" '
                  f'style="animation-delay:{fx * 3 - 6:.2f}s"/></g>')
-    b.append(f'<path class="l" d="M{x + 10} {y - 6}v{h + 12}" stroke="{CORAL}" stroke-width="2.5"/>')
+    b.append(f'<path class="l" d="M{x + 10} {y - 6}v{h + 12}" stroke="{LEAF}" stroke-width="2.5"/>')
     return css, "".join(b)
 
 
@@ -376,7 +376,7 @@ def paper(name, w):
         b.append(text(line, tx, y, size, "600"))
         y += size * 1.38
     y += 14
-    b.append(go("About the paper", tx, y, CORAL))
+    b.append(go("About the paper", tx, y, LEAF))
     h = y + 34
     if wide:
         css, art = scan(548, 34, 298, h - 68)
@@ -393,7 +393,7 @@ def paper(name, w):
 CARDS = [
     ("nomadfinance", "NomadFinance",
      "A multilingual AI safety net for migrant workers. It checks contracts against local labor law, shows the true cost of sending money home and flags scams.",
-     "2026", "Google Cloud AI Builder Cup", ["React", "FastAPI", "Gemini", "Firestore", "Cloud Run"], WINE,
+     "2026", "Google Cloud AI Builder Cup", ["React", "FastAPI", "Gemini", "Firestore", "Cloud Run"], FOREST,
      "Contract Shield", "steps", [("Read the contract", 1), ("Detect language, country and type of job", 1), ("Compare each clause with labor law", 1),
                                   ("Translate the risky clauses", 1), ("Flagged: employer keeps the passport", 2)]),
     ("air-mipp", "AIR-MIPP",
@@ -433,7 +433,7 @@ model = Sequential([
 ])"""),
     ("brain-tumor", "Brain Tumor Detection",
      "Sign up, upload an MRI scan and a CNN model checks it for a brain tumor, all from one website.",
-     "98.25%", "accuracy on test scans", ["TensorFlow", "CNN", "Flask", "MERN"], WINE,
+     "98.25%", "accuracy on test scans", ["TensorFlow", "CNN", "Flask", "MERN"], FOREST,
      "Results on unseen scans", "bars", [("Accuracy", 98.25), ("Precision", 97.70), ("Recall", 96.12), ("F1 score", 97.34)]),
     ("doctalk", "docTalk",
      "Patients find a doctor, see who is available and book a visit. Doctors get an account of their own.",
@@ -443,7 +443,7 @@ model = Sequential([
 ]
 
 TOKENS = re.compile(r"""(?P<c>\#.*$)|(?P<s>"[^"]*"|'[^']*')|(?P<k>\b(?:await|return|if|null|False|True|async|def)\b)|(?P<f>\w+(?=\())|(?P<d>\b\d+\b)|(?P<o>\s+|\w+|.)""")
-SHADES = {"c": "#a58a9f", "s": GREEN, "k": CORAL, "f": GOLD, "d": "#f7b6d2", "o": CREAM}
+SHADES = {"c": "#7fa593", "s": GREEN, "k": "#b8e04a", "f": GOLD, "d": "#7fe3e0", "o": CREAM}
 
 
 def screen(x, y, w, label, kind, content, mobile):
@@ -459,7 +459,7 @@ def screen(x, y, w, label, kind, content, mobile):
         for i, t in enumerate(lines):
             ly = top + 24 + i * lh
             if not mobile:
-                b.append(text(f"{i + 1:>2}", x + 12, ly, 11, "400", "#7a5f74"))
+                b.append(text(f"{i + 1:>2}", x + 12, ly, 11, "400", "#4f7f68"))
             for m in TOKENS.finditer(t):
                 if m.group().strip():
                     b.append(text(m.group(), x + gutter + m.start() * cw, ly, fs, "400", SHADES[m.lastgroup]))
@@ -475,7 +475,7 @@ def screen(x, y, w, label, kind, content, mobile):
         css += "@keyframes sw{to{transform:rotate(360deg)}}.sw{transform-box:fill-box;transform-origin:center;animation:sw 1.6s linear infinite}"
         for i, (t, state) in enumerate(content):
             ly = top + 30 + i * 33
-            color = {1: GREEN, 2: CORAL, 0: GOLD}[state]
+            color = {1: GREEN, 2: "#ffb454", 0: GOLD}[state]
             at = 6 + i * 11
             css += (f".s{i}{{animation:s{i} 11s ease-out infinite;animation-delay:-7s}}@keyframes s{i}{{0%,{at}%{{opacity:0;transform:translateX(-8px)}}"
                     f"{at + 4}%,96%{{opacity:1;transform:none}}100%{{opacity:0}}}}")
@@ -495,16 +495,16 @@ def screen(x, y, w, label, kind, content, mobile):
             full = w - 36
             b.append(text(t, x + 18, ly, 14.5, "400", CREAM) + text(f"{v:.2f}%", x + w - 18, ly, 14.5, "800", GOLD, "end")
                      + f'<rect x="{x + 18}" y="{ly + 9}" width="{n(full)}" height="5" rx="2.5" fill="{RULE}"/>'
-                     f'<rect class="ba" x="{x + 18}" y="{ly + 9}" width="{n(full * v / 100)}" height="5" rx="2.5" fill="{CORAL}" style="animation-delay:{i * .25 - 3:.2f}s"/>')
+                     f'<rect class="ba" x="{x + 18}" y="{ly + 9}" width="{n(full * v / 100)}" height="5" rx="2.5" fill="{LEAF}" style="animation-delay:{i * .25 - 3:.2f}s"/>')
         h = 40 + 26 + len(content) * 41
     frame = (f'<rect x="{x}" y="{n(y)}" width="{w}" height="{n(h)}" rx="10" fill="{SCREEN}" stroke="{RULE}"/>'
-             f'<path d="M{x} {n(y + 36)}h{w}" stroke="{RULE}"/>' + text(label, x + 18, y + 23, 13, "600", "#d9c6d3"))
+             f'<path d="M{x} {n(y + 36)}h{w}" stroke="{RULE}"/>' + text(label, x + 18, y + 23, 13, "600", "#b7d3c4"))
     return css, frame + "".join(b), h
 
 
 def card(slug, name, summary, stat, stat_label, tech, bg, label, kind, content, mobile=False):
     light = bg == CREAM
-    ink, soft, accent, link = (INK2, "#5b4456", "#b23a1c", "#b23a1c") if light else (WHITE, "#ecdfe7", GOLD, CORAL)
+    ink, soft, accent, link = (INK2, "#3f5a4c", "#12703a", "#12703a") if light else (WHITE, "#d8efe0", GOLD, LEAF)
     w, tx, tw = (440, 26, 388) if mobile else (880, 34, 350)
     t, y = [], 34 if mobile else 38
     size = 31
@@ -563,7 +563,7 @@ def stack(name, w, label_w):
     css, defs, b, pad, fs = "", "", [], 34 if label_w else 26, 25 if label_w else 22
     left, y = pad + label_w, 20
     for k, (group, items) in enumerate(STACK):
-        color = (GOLD, CORAL)[k % 2]
+        color = (GOLD, LEAF)[k % 2]
         if k:
             b.append(f'<path d="M{pad} {y}H{w - pad}" stroke="{RULE}" stroke-width="1.5"/>')
         if label_w:
@@ -673,9 +673,9 @@ def activity(name, w, history, week_count, per_row):
     tw = (w - 2 * pad - gap * (per_row - 1)) / per_row
     for i, (v, unit, label, when) in enumerate(stats):
         x, y = pad + (i % per_row) * (tw + gap), 34 + (i // per_row) * (th + 14)
-        b.append(f'<path d="M{n(x)} {n(y)}h{n(tw)}" stroke="{CORAL if i == 0 else "#7a5f74"}" stroke-width="2"/>'
-                 + text(v, x, y + 46, 38, "800") + (text(unit, x + width(v, 38, "800") + 7, y + 46, 16, "600", "#ecdfe7") if unit else "")
-                 + text(label, x, y + 72, 15, "600", GOLD) + text(when, x, y + 94, 13.5, "400", "#d9c6d3"))
+        b.append(f'<path d="M{n(x)} {n(y)}h{n(tw)}" stroke="{LEAF if i == 0 else "#4f7f68"}" stroke-width="2"/>'
+                 + text(v, x, y + 46, 38, "800") + (text(unit, x + width(v, 38, "800") + 7, y + 46, 16, "600", "#d8efe0") if unit else "")
+                 + text(label, x, y + 72, 15, "600", GOLD) + text(when, x, y + 94, 13.5, "400", "#b7d3c4"))
     y = 34 + ((len(stats) - 1) // per_row + 1) * (th + 14) + 18
 
     # running total since the account was opened, with each year's own count under it
@@ -688,10 +688,10 @@ def activity(name, w, history, week_count, per_row):
         if i % step == 0 or i == len(counts) - 1:
             pts.append((pad + cw * i / max(len(counts) - 1, 1), top + ch - ch * run / total))
     line = "M" + "L".join(f"{n(px)} {n(py)}" for px, py in pts)
-    defs = f'<linearGradient id="ag" x2="0" y2="1"><stop stop-color="{CORAL}" stop-opacity=".45"/><stop offset="1" stop-color="{CORAL}" stop-opacity="0"/></linearGradient>'
+    defs = f'<linearGradient id="ag" x2="0" y2="1"><stop stop-color="{LEAF}" stop-opacity=".45"/><stop offset="1" stop-color="{LEAF}" stop-opacity="0"/></linearGradient>'
     b.append(f'<path d="M{pad} {n(top + ch)}H{w - pad}" stroke="{RULE}" stroke-width="1.5"/>'
              f'<path class="ar" style="animation-delay:-5s" d="{line}V{n(top + ch)}H{pad}Z" fill="url(#ag)"/>'
-             f'<path class="ln" style="animation-delay:-5s" pathLength="100" d="{line}" fill="none" stroke="{CORAL}" stroke-width="3" stroke-linejoin="round"/>')
+             f'<path class="ln" style="animation-delay:-5s" pathLength="100" d="{line}" fill="none" stroke="{LEAF}" stroke-width="3" stroke-linejoin="round"/>')
     ex, ey = pts[-1]
     b.append(f'<circle class="en" cx="{n(ex)}" cy="{n(ey)}" r="6" fill="{GOLD}"/><circle cx="{n(ex)}" cy="{n(ey)}" r="5" fill="{GOLD}"/>'
              + text(f"{sum(counts):,}", ex - 14, ey + 5, 17, "800", GOLD, "end"))
@@ -701,8 +701,8 @@ def activity(name, w, history, week_count, per_row):
     for i, (yr, (first_day, c)) in enumerate(years.items()):
         x = pad + cw * dates.index(first_day) / max(len(dates) - 1, 1)
         if i:
-            b.append(f'<path d="M{n(x)} {n(top + ch)}v-10" stroke="#7a5f74" stroke-width="1.5"/>')
-        b.append(text(str(yr), x + (4 if i else 0), top + ch + 20, 13.5, "600", "#d9c6d3") + text(f"{c:,}", x + (4 if i else 0), top + ch + 38, 13.5, "800"))
+            b.append(f'<path d="M{n(x)} {n(top + ch)}v-10" stroke="#4f7f68" stroke-width="1.5"/>')
+        b.append(text(str(yr), x + (4 if i else 0), top + ch + 20, 13.5, "600", "#b7d3c4") + text(f"{c:,}", x + (4 if i else 0), top + ch + 38, 13.5, "800"))
     y = top + ch + 66
 
     b.append(text(f"Last {'12' if week_count > 26 else '6'} months", pad, y + 12, 15, "600"))
@@ -712,7 +712,7 @@ def activity(name, w, history, week_count, per_row):
     weeks = [[first + dt.timedelta(days=7 * k + m) for m in range(7)] for k in range(week_count)]
     step = (w - 2 * pad + 3) / len(weeks)
     size = step - 3
-    ramp = ["#38203a", "#7d3345", "#bb5049", CORAL, GOLD]
+    ramp = ["#17342a", "#1c5b3c", "#23874f", "#35bd6c", "#8ff0ab"]
     active = sorted(c for d, c in history.items() if c and d >= first)
     cuts = [active[len(active) * q // 4] for q in (1, 2, 3)] if active else [1, 1, 1]
     for i, week in enumerate(weeks):
@@ -758,7 +758,7 @@ def views(name, w, count):
     total = sum(dw if c.isdigit() else width(c, size, "800") for c in digits)
     x, base = w - pad - total, h / 2 + size * .36
     b = [text("Profile views", pad, h / 2 - 1, 21 if mobile else 26, "800", INK2),
-         text(f"as of {day(dt.date.today())}", pad, h / 2 + 23, 14, "400", "#5b4456")]
+         text(f"as of {day(dt.date.today())}", pad, h / 2 + 23, 14, "400", "#3f5a4c")]
     for i, c in enumerate(digits):
         if not c.isdigit():
             b.append(text(c, x, base, size, "800", INK2))
@@ -788,7 +788,7 @@ if __name__ == "__main__":
         hero("hero-mobile.svg", 440, 726, 80, 26, 140, 20, 0, 326)
         for i, (slug, label) in enumerate([("portfolio", "Portfolio"), ("linkedin", "LinkedIn"), ("leetcode", "LeetCode"),
                                            ("x", "Twitter / X"), ("email", "Email")]):
-            button(slug, label, *((CORAL, "#b4503a", INK2) if i == 0 else (WINE, "#2a0b1e", WHITE)), i * .6)
+            button(slug, label, *((LEAF, "#1c8a50", INK2) if i == 0 else (FOREST, "#062417", WHITE)), i * .6)
         about("about.svg", 880, 25)
         about("about-mobile.svg", 440, 21)
         paper("paper.svg", 880)
