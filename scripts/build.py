@@ -24,6 +24,7 @@ WHITE, LINE = "#ffffff", "#3a3d40"
 
 
 INK2, WINE, CREAM, CORAL, GOLD, GREEN = "#241222", "#4a1535", "#f4efe9", "#ff8a6b", "#ffd479", "#8be0b4"
+TYPE, TYPE_DARK = "#4ade80", "#12703a"  # typed letters on dark and on cream panels
 SCREEN, RULE = "#170b16", "#3d2438"  # editor background and hairlines
 CW = .6  # every JetBrains Mono character is 0.6 em wide
 
@@ -162,22 +163,16 @@ def hero(name, w, h, name_size, tx, ty, role_size, sx, sy):
     css, scene = coder()
     css += f""".t{{animation:type {cycle}s linear infinite both}}
 @keyframes type{{0%{{opacity:0}}1%{{opacity:1}}31%{{opacity:1}}32.5%,100%{{opacity:0}}}}
-.sh{{animation:sh 6.5s ease-in-out infinite}}@keyframes sh{{0%,20%{{transform:translateX(-260px)}}75%,100%{{transform:translateX(460px)}}}}
 """
     lines = [("Pranjal", ty), ("Parmar", ty + name_size * 1.04)]
     d = "".join("".join(glyph_paths(t, tx, y, name_size, "800")) for t, y in lines)
-    defs = (f'<clipPath id="c"><rect width="{w}" height="{h}" rx="18"/></clipPath><clipPath id="nm"><path d="{d}"/></clipPath>'
-            '<linearGradient id="sg"><stop stop-color="#ffb24d" stop-opacity="0"/><stop offset=".5" stop-color="#ff8a5c"/>'
-            '<stop offset="1" stop-color="#ffb24d" stop-opacity="0"/></linearGradient>')
+    defs = (f'<clipPath id="c"><rect width="{w}" height="{h}" rx="18"/></clipPath>')
     b = [panel(w, h, "#4a1535", "#4a1535"), f'<g clip-path="url(#c)"><g transform="translate({sx} {sy})">{scene}</g></g>']
     b.append(text("Hi, I'm", tx, ty - name_size * 1.05, 22, "600", "#ffd479"))
-    b.append(f'<path d="{d}" fill="#fff"/><g clip-path="url(#nm)"><rect class="sh" x="{tx}" y="{n(ty - name_size)}" width="230" '
-             f'height="{n(name_size * 2.4)}" fill="url(#sg)"/></g>')
-    at = 1
-    for i, (word, y) in enumerate(lines):
-        extra, cover, at = letters(f"n{i}", word, tx, y, name_size, at, .2, "#4a1535", 13)
-        css += extra
-        b.append(cover)
+    b.append(f'<path d="{d}" fill="{TYPE}"/>')
+    extra, covers = letters("n", [(word, tx, y) for word, y in lines], name_size, .2, "#4a1535", TYPE)
+    css += extra
+    b += covers
     ry = ty + name_size * 1.04 + 56
     for i, phrase in enumerate(PHRASES):
         for j, g in enumerate(glyph_paths(phrase, tx, ry, role_size, "600")):
@@ -192,24 +187,49 @@ def hero(name, w, h, name_size, tx, ty, role_size, sx, sy):
 
 # ---------- shared pieces ----------
 
-def typed(key, x, y, w, h, chars, start, end, bg, loop=15, lead=.55):
+def typed(key, x, y, w, h, chars, start, end, bg, loop=15):
     """Cover that slides off a line so it reads as typed between two points of the loop, plus its caret."""
-    css = (f".v{key}{{transform-box:fill-box;transform-origin:100% 50%;animation:v{key} {loop}s steps(1) infinite;animation-delay:-{loop * lead:.1f}s}}"
+    css = (f".v{key}{{transform-box:fill-box;transform-origin:100% 50%;animation:v{key} {loop}s steps(1) infinite;animation-delay:-{loop * .55:.1f}s}}"
            f"@keyframes v{key}{{0%{{transform:none;animation-timing-function:steps(1)}}{start:.1f}%{{transform:none;"
            f"animation-timing-function:steps({chars})}}{end:.1f}%,100%{{transform:scaleX(0)}}}}"
-           f".c{key}{{opacity:0;animation:c{key} {loop}s linear infinite;animation-delay:-{loop * lead:.1f}s}}"
+           f".c{key}{{opacity:0;animation:c{key} {loop}s linear infinite;animation-delay:-{loop * .55:.1f}s}}"
            f"@keyframes c{key}{{0%,{start:.1f}%{{opacity:0;transform:none}}{start + .1:.1f}%{{opacity:1;transform:none;animation-timing-function:steps({chars})}}"
            f"{end:.1f}%{{opacity:1;transform:translateX({n(w)}px)}}{end + .1:.1f}%,100%{{opacity:0;transform:translateX({n(w)}px)}}}}")
     body = (f'<rect class="v{key}" x="{n(x)}" y="{n(y)}" width="{n(w + 2)}" height="{n(h)}" fill="{bg}" transform="scale(0)"/>'
-            f'<rect class="c{key}" x="{n(x)}" y="{n(y + 1)}" width="2" height="{n(h - 2)}" fill="{CORAL}"/>')
+            f'<rect class="c{key}" x="{n(x)}" y="{n(y + 1)}" width="2" height="{n(h - 2)}" fill="{TYPE}"/>')
     return css, body
 
 
-def letters(key, word, x, y, size, start, pace, bg, loop):
-    """Types a word one letter at a time from page load. Returns the css, the cover and when it ends (in % of the loop)."""
-    end = start + len(word) * pace / loop * 100
-    w = len(word) * size * CW
-    return *typed(key, x, y - size * .83, w, size * 1.06, len(word), start, end, bg, loop, 0), end
+def letters(prefix, words, size, pace, bg, color):
+    """Types (word, x, y) items one letter at a time, deletes them again and repeats without a break.
+
+    A faint copy of each letter stays visible, so the words can always be read. Returns the css and one cover per word.
+    """
+    count = sum(len(word) for word, _, _ in words)
+    hold, erase = .7, pace * .45
+    loop = count * pace + hold + count * erase
+    css, covers, done = "", [], 0
+    for i, (word, x, y) in enumerate(words):
+        k, m, w = f"{prefix}{i}", len(word), len(word) * size * CW
+        a, b = done * pace / loop * 100, (done + m) * pace / loop * 100
+        c = (count * pace + hold + (count - done - m) * erase) / loop * 100
+        d = c + m * erase / loop * 100
+        done += m
+        steps = f"animation-timing-function:steps({m})"
+        on, off = "opacity:1", "opacity:0"
+        rest = on if i == len(words) - 1 else off  # the cursor waits after the last letter
+        css += (f".v{k}{{transform-box:fill-box;transform-origin:100% 50%;animation:v{k} {loop:.2f}s linear infinite}}"
+                f"@keyframes v{k}{{0%,{a:.2f}%{{transform:none;{steps}}}{b:.2f}%,{c:.2f}%{{transform:scaleX(0);{steps}}}{d:.2f}%,100%{{transform:none}}}}"
+                f".c{k}{{animation:c{k} {loop:.2f}s linear infinite}}"
+                f"@keyframes c{k}{{0%{{{on if a == 0 else off};transform:none}}{max(a - .01, 0):.2f}%{{{on if a == 0 else off};transform:none}}"
+                f"{a:.2f}%{{{on};transform:none;{steps}}}{b:.2f}%{{{on};transform:translateX({n(w)}px)}}"
+                f"{b + .01:.2f}%,{c - .01:.2f}%{{{rest};transform:translateX({n(w)}px)}}{c:.2f}%{{{on};transform:translateX({n(w)}px);{steps}}}"
+                f"{min(d, 99.99):.2f}%{{{on};transform:none}}" + (f"{d + .01:.2f}%{{{off};transform:none}}" if i else "") +
+                f"100%{{{on if a == 0 else off};transform:none}}}}")
+        top, h = y - size * .83, size * 1.06
+        covers.append(f'<rect class="v{k}" x="{n(x)}" y="{n(top)}" width="{n(w)}" height="{n(h)}" fill="{bg}" fill-opacity=".74" transform="scale(0)"/>'
+                      f'<rect class="c{k}" opacity="0" x="{n(x)}" y="{n(top + 1)}" width="{n(max(2, size * .06))}" height="{n(h - 2)}" fill="{color}"/>')
+    return css, covers
 
 
 GO_CSS = ".go{animation:go 1.8s ease-in-out infinite alternate}@keyframes go{to{transform:translateX(6px)}}"
@@ -278,7 +298,7 @@ def about(name, w, size):
     css = """.u{transform-box:fill-box;transform-origin:left;animation:u 9s cubic-bezier(.3,0,.1,1) infinite both}
 @keyframes u{0%{transform:scaleX(0)}9%,90%{transform:none;opacity:1}96%,100%{transform:none;opacity:0}}"""
     pad = 34 if w > 600 else 26
-    marks, words, x, y, lh, k, at = [], [], pad, 38 + size, size * 1.6, 0, 3
+    marks, words, x, y, lh, k, skills = [], [], pad, 38 + size, size * 1.6, 0, []
     space = width(" ", size, "600")
 
     def mark(a, b):
@@ -294,17 +314,17 @@ def about(name, w, size):
                 start, x, y = None, pad, y + lh
             start = x if start is None else start
             if word in SKILLS:
-                words.append(text(word, x, y, size, "800", "#b23a1c"))
-                extra, cover, at = letters(f"s{SKILLS.index(word)}", word, x, y, size, at, .18, CREAM, 12)
-                css += extra
-                words.append(cover)
-                at += 2
+                words.append(text(word, x, y, size, "800", TYPE_DARK))
+                skills.append((word, x, y))
             else:
                 words.append(text(word, x, y, size, "600", INK2))
             x += ww + space
         if key:
             mark(start, x - space)
             k += 1
+    extra, covers = letters("s", skills, size, .16, CREAM, TYPE_DARK)
+    css += extra
+    words += covers
     y += 38
     b = []
     if w > 600:
@@ -489,12 +509,13 @@ def card(slug, name, summary, stat, stat_label, tech, bg, label, kind, content, 
     t, y = [], 34 if mobile else 38
     size = 31
     y += size * .75
-    title_css, at = "", 2
-    for i, line in enumerate(wrap(name, size, "800", tw)):
-        extra, cover, at = letters(f"t{i}", line, tx, y, size, at, .14, bg, 13)
-        title_css += extra
-        t.append(text(line, tx, y, size, "800", ink) + cover)
+    title = []
+    for line in wrap(name, size, "800", tw):
+        t.append(text(line, tx, y, size, "800", TYPE_DARK if light else TYPE))
+        title.append((line, tx, y))
         y += size * 1.16
+    title_css, covers = letters("t", title, size, .15, bg, TYPE_DARK if light else TYPE)
+    t += covers
     y += 2
     for line in wrap(summary, 15, "400", tw):
         t.append(text(line, tx, y, 15, "400", soft))
