@@ -94,6 +94,5 @@
   <img src="assets/views.svg" width="100%" alt="Animated profile view counter, refreshed daily">
 </picture>
 
-<p align="center">
-  <img src="https://komarev.com/ghpvc/?username=pranjalparmar23&label=Live%20count&color=c2255c&style=for-the-badge" height="36" alt="Live profile view count">
-</p>
+<!-- Counts each visit for the panel above. Removing it stops the counter. -->
+<img src="https://komarev.com/ghpvc/?username=pranjalparmar23" width="1" height="1" alt="">

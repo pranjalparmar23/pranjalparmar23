@@ -523,12 +523,15 @@ def span(dates, run):
     if run is None:
         return "no active streak"
     a, b = dates[run[0]], dates[run[1]]
-    return day(a) if a == b else f"{day(a, a.year != b.year)} to {day(b)}"
+    if a == b:
+        return day(a)
+    if (a.year, a.month) == (b.year, b.month):
+        return f"{a.day} to {day(b)}"
+    return f"{day(a, a.year != b.year)} to {day(b)}"
 
 
-def days(run):
-    count = run[1] - run[0] + 1 if run else 0
-    return f"{count} day{'' if count == 1 else 's'}"
+def length(run):
+    return run[1] - run[0] + 1 if run else 0
 
 
 def streaks(counts):
@@ -550,19 +553,44 @@ def activity(name, w, weeks, all_days, per_row):
     dates = [dt.date.fromisoformat(d["date"]) for d in all_days]
     current, longest = streaks(counts)
     best = counts.index(max(counts))
-    stats = [(f"{sum(counts):,}", "contributions", span(dates, (0, len(dates) - 1))),
-             (days(current), "current streak", span(dates, current)),
-             (days(longest), "longest streak", span(dates, longest)),
-             (str(counts[best]), "most in one day", day(dates[best]))]
+    runs = [(length(r), "day" if length(r) == 1 else "days", span(dates, r)) for r in (current, longest)]
+    stats = [(f"{sum(counts):,}", "", "contributions", f"{dates[0]:%b %Y} to {dates[-1]:%b %Y}"),
+             (str(runs[0][0]), runs[0][1], "current streak", runs[0][2]),
+             (str(runs[1][0]), runs[1][1], "longest streak", runs[1][2]),
+             (str(counts[best]), "", "most in one day", day(dates[best]))]
     css = """.w{animation:w 5s ease-in-out infinite both}
-@keyframes w{0%,30%,100%{opacity:.72}12%{opacity:1}}"""
-    b, pad = [], 26
-    col = (w - 2 * pad) / per_row
-    for i, (v, label, when) in enumerate(stats):
-        x, y = pad + (i % per_row) * col, 56 + (i // per_row) * 92
-        b.append(text(v, x, y, 30, "800", (YELLOW, "#ff9a6b", "#8ee6a8", "#8fd0ff")[i]) + text(label, x, y + 22, 14, "600")
-                 + text(when, x, y + 41, 12.5, "400", "#cfe5da"))
-    top = 56 + ((len(stats) - 1) // per_row) * 92 + 66
+@keyframes w{0%,30%,100%{opacity:.72}12%{opacity:1}}
+.i{transform-box:fill-box}
+.sq{animation:sq 2.7s ease-in-out infinite}@keyframes sq{0%,60%,100%{opacity:.25}20%{opacity:1}}
+.fl{transform-origin:50% 100%;animation:fl .9s ease-in-out infinite alternate}
+@keyframes fl{0%{transform:scale(1,.9) skewX(-5deg)}50%{transform:scale(.93,1.08) skewX(3deg)}100%{transform:scale(1.05,.95) skewX(6deg)}}
+.tr{transform-origin:50% 100%;animation:tr 2.4s ease-in-out infinite}
+@keyframes tr{0%,50%,100%{transform:none}10%{transform:translateY(-6px) rotate(-10deg)}22%{transform:translateY(-6px) rotate(10deg)}34%{transform:rotate(-4deg)}}
+.bo{transform-origin:center;animation:bo 1.8s ease-out infinite}
+@keyframes bo{0%,40%,100%{transform:scale(1)}8%{transform:scale(1.28) rotate(-8deg)}16%{transform:scale(.95)}24%{transform:scale(1.15) rotate(6deg)}}"""
+    icons = [  # drawn in a 40 x 40 box
+        "".join(f'<rect class="sq" x="{c * 14}" y="{r * 14}" width="11" height="11" rx="3" fill="#12805a" '
+                f'style="animation-delay:-{(r + c) * .3:.1f}s"/>' for r in range(3) for c in range(3)),
+        '<path class="i fl" d="M20 0c3 9 14 13 14 25a14 14 0 0 1-28 0c0-6 3-9 5-13 1 4 3 5 5 6 1-7 0-12 4-18z" fill="#c2255c"/>'
+        '<path class="i fl" style="animation-delay:-.4s" d="M20 19c2 5 7 7 7 12a7 7 0 0 1-14 0c0-5 5-7 7-12z" fill="#ffe45c"/>',
+        '<g class="i tr"><path d="M9 5H2c0 9 4 12 9 13M31 5h7c0 9-4 12-9 13" fill="none" stroke="#7b3a8c" stroke-width="3.5"/>'
+        '<path d="M8 1h24v11c0 9-5 13-12 13S8 21 8 12z" fill="#7b3a8c"/><path d="M17 24h6v8h7v6H10v-6h7z" fill="#7b3a8c"/>'
+        '<path d="M20 5l2.2 4.6 5 .6-3.700 3.400 1 5L20 16.200l-4.500 2.400 1-5-3.700-3.400 5-.6z" fill="#ffe45c"/></g>',
+        '<path class="i bo" d="M24 0L5 23h12l-4 17 21-25H21z" fill="#1f4fbf"/>']
+    b, pad, gap, th = [], 26, 12, 136
+    tw = (w - 2 * pad - gap * (per_row - 1)) / per_row
+    for i, (v, unit, label, when) in enumerate(stats):
+        x, y = pad + (i % per_row) * (tw + gap), pad + (i // per_row) * (th + gap)
+        color = ("#ffd23f", "#ff9a5c", "#ffb3d1", "#9ad4ff")[i]
+        b.append(f'<rect x="{n(x)}" y="{n(y)}" width="{n(tw)}" height="{th}" rx="16" fill="{color}"/>'
+                 f'<g transform="translate({n(x + tw - 56)} {n(y + 16)})">{icons[i]}</g>')
+        b.append(text(v, x + 16, y + 52, 44, "800", INK))
+        if unit:
+            b.append(text(unit, x + 22 + width(v, 44, "800"), y + 52, 17, "800", INK))
+        b.append(text(label, x + 16, y + 80, 15.5, "600", INK))
+        b.append(f'<rect x="{n(x + 12)}" y="{n(y + 95)}" width="{n(width(when, 12.5, "600") + 20)}" height="27" rx="13.5" fill="{INK}"/>'
+                 + text(when, x + 22, y + 113, 12.5, "600", color))
+    top = pad + ((len(stats) - 1) // per_row + 1) * (th + gap) + 10
     step = (w - 2 * pad + 3) / len(weeks)
     size = step - 3
     ramp = ["#1c4738", "#2f8a5b", "#8ccf4d", YELLOW, ORANGE]
@@ -578,7 +606,7 @@ def activity(name, w, weeks, all_days, per_row):
                          f'rx="{n(size * .25)}" fill="{ramp[level]}"/>')
         b.append(f'<g class="w" style="animation-delay:{i * 2.6 / len(weeks):.2f}s">{"".join(cells)}</g>')
     h = top + 7 * step + 22
-    svg(name, w, h, "GitHub activity: " + ", ".join(f"{v} {t} ({d})" for v, t, d in stats), css, panel(w, h, "#12352a", "#12352a") + "".join(b))
+    svg(name, w, h, "GitHub activity: " + ", ".join(f"{' '.join(filter(None, (v, u, t)))} ({d})" for v, u, t, d in stats), css, panel(w, h, "#12352a", "#12352a") + "".join(b))
 
 
 def build_activity():
