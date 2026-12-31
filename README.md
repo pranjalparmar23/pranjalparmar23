@@ -6,14 +6,14 @@
 </a>
 
 <p align="center">
-  <a href="https://pranjalparmar23.github.io/pranjalparmar/"><img src="assets/btn-portfolio.svg" height="40" alt="Portfolio"></a>
-  <a href="https://www.linkedin.com/in/pranjal-parmar-4a580322a/"><img src="assets/btn-linkedin.svg" height="40" alt="LinkedIn"></a>
-  <a href="https://leetcode.com/u/pranjalparmar23/"><img src="assets/btn-leetcode.svg" height="40" alt="LeetCode"></a>
-  <a href="https://x.com/pranjalparmar23"><img src="assets/btn-x.svg" height="40" alt="Twitter / X"></a>
-  <a href="mailto:pranjal23parmar@gmail.com"><img src="assets/btn-email.svg" height="40" alt="Email"></a>
+  <a href="https://pranjalparmar23.github.io/pranjalparmar/"><img src="assets/btn-portfolio.svg" height="50" alt="Portfolio"></a>
+  <a href="https://www.linkedin.com/in/pranjal-parmar-4a580322a/"><img src="assets/btn-linkedin.svg" height="50" alt="LinkedIn"></a>
+  <a href="https://leetcode.com/u/pranjalparmar23/"><img src="assets/btn-leetcode.svg" height="50" alt="LeetCode"></a>
+  <a href="https://x.com/pranjalparmar23"><img src="assets/btn-x.svg" height="50" alt="Twitter / X"></a>
+  <a href="mailto:pranjal23parmar@gmail.com"><img src="assets/btn-email.svg" height="50" alt="Email"></a>
 </p>
 
-<h3><img src="assets/title-about-me.svg" height="58" alt="About me"></h3>
+<h3><picture><source media="(max-width: 600px)" srcset="assets/title-about-me-mobile.svg"><img src="assets/title-about-me.svg" width="100%" alt="About me"></picture></h3>
 
 <a href="https://pranjalparmar23.github.io/pranjalparmar/#about">
   <picture>
@@ -25,11 +25,11 @@
 <a href="https://pranjalparmar23.github.io/pranjalparmar/publications/steel-manufacturing-defects.html">
   <picture>
     <source media="(max-width: 600px)" srcset="assets/paper-mobile.svg">
-    <img src="assets/paper.svg" width="100%" alt="Published at ICETS 2025: Automated Detection of Steel Manufacturing Defects Using Machine Learning Techniques">
+    <img src="assets/paper.svg" width="100%" alt="Published at ICETS 2025, 1st author: Automated Detection of Steel Manufacturing Defects Using Machine Learning Techniques">
   </picture>
 </a>
 
-<h3><img src="assets/title-projects.svg" height="58" alt="Projects"></h3>
+<h3><picture><source media="(max-width: 600px)" srcset="assets/title-projects-mobile.svg"><img src="assets/title-projects.svg" width="100%" alt="Projects"></picture></h3>
 
 <a href="https://pranjalparmar23.github.io/pranjalparmar/projects/nomadfinance.html">
   <picture>
@@ -73,21 +73,21 @@
   </picture>
 </a>
 
-<h3><img src="assets/title-tech-stack.svg" height="58" alt="Tech stack"></h3>
+<h3><picture><source media="(max-width: 600px)" srcset="assets/title-tech-stack-mobile.svg"><img src="assets/title-tech-stack.svg" width="100%" alt="Tech stack"></picture></h3>
 
 <picture>
     <source media="(max-width: 600px)" srcset="assets/stack-mobile.svg">
     <img src="assets/stack.svg" width="100%" alt="AI and ML: LangChain, LangGraph, RAG, LLMs, PyTorch, TensorFlow, Keras, scikit-learn, OpenCV. Frontend: React, Next.js, Angular, TypeScript, Tailwind CSS, Bootstrap, HTML5, CSS3. Backend: Python, FastAPI, Django, Flask, Streamlit, Java, Spring Boot, Node.js, PHP. Data: PostgreSQL, MySQL, MongoDB, Redis, SQLite, Pandas, NumPy, SciPy, Matplotlib, Power BI. Tools: Docker, Git, GitHub, Vercel, Apache, Figma, Canva.">
   </picture>
 
-<h3><img src="assets/title-github-activity.svg" height="58" alt="GitHub activity"></h3>
+<h3><picture><source media="(max-width: 600px)" srcset="assets/title-github-activity-mobile.svg"><img src="assets/title-github-activity.svg" width="100%" alt="GitHub activity"></picture></h3>
 
 <picture>
     <source media="(max-width: 600px)" srcset="assets/activity-mobile.svg">
     <img src="assets/activity.svg" width="100%" alt="GitHub contributions since joining, by year, with streaks and the latest activity">
   </picture>
 
-<h3><img src="assets/title-profile-views.svg" height="58" alt="Profile views"></h3>
+<h3><picture><source media="(max-width: 600px)" srcset="assets/title-profile-views-mobile.svg"><img src="assets/title-profile-views.svg" width="100%" alt="Profile views"></picture></h3>
 
 <picture>
   <source media="(max-width: 600px)" srcset="assets/views-mobile.svg">
