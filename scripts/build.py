@@ -79,6 +79,40 @@ def panel(w, h, fill, line, r=18):
 PHRASES = ["AI Engineer & Frontend Developer", "Multi-agent systems in LangGraph", "Full-stack apps, React to Docker"]
 
 
+def big_word(word, x, y, size, first):
+    """Sticker letters: coloured face, thick outline and a solid drop, each hopping in turn."""
+    faces = ("#ffffff", "#ffe45c", "#8fe3ff", "#ffb3d1", "#a5f0c0")
+    out = []
+    for i, c in enumerate(word):
+        d = next(glyph_paths(c, x, y, size, "800"))
+        drop = "".join(f'<path d="{d}" transform="translate({k} {k})"/>' for k in (3, 6))
+        out.append(f'<g class="q" style="animation-delay:{(first + i) * .11 - 2:.2f}s">'
+                   f'<g fill="{INK}" stroke="{INK}" stroke-width="7" stroke-linejoin="round"><path d="{d}"/>{drop}</g>'
+                   f'<path d="{d}" fill="{faces[(first + i) % len(faces)]}"/></g>')
+        x += width(c, size, "800") + 5
+    return "".join(out)
+
+
+def waving_hand(x, y):
+    fingers = "".join(f'<path d="M{a} 17V{b}"/>' for a, b in ((8, 7), (14, 4), (20, 5), (26, 9)))
+    shape = f'{fingers}<path d="M8 17h18v5a7 7 0 0 1-7 7h-4a8 8 0 0 1-7-5L2 17"/>'
+    return (f'<g transform="translate({n(x)} {n(y)})"><g class="hi" stroke-linecap="round" stroke-linejoin="round">'
+            f'<g fill="{INK}" stroke="{INK}" stroke-width="9">{shape}</g>'
+            f'<g fill="{YELLOW}" stroke="{YELLOW}" stroke-width="4.5">{shape}</g></g></g>')
+
+
+def backdrop(cx, cy, w, h):
+    """Slow sunburst behind the graph, plus a few floating shapes."""
+    rays = "".join(f'<path d="M0 0L-55 -900H55Z" transform="rotate({a})"/>' for a in range(0, 360, 30))
+    shapes = [(*((.47, .12) if w > 600 else (.6, .06)), '<circle r="10" fill="none" stroke="#c2255c" stroke-width="6"/>'),
+              (.95, .9, '<path d="M-11 0H11M0-11V11" stroke="#1f6fc4" stroke-width="7" stroke-linecap="round"/>'),
+              (.93, .09, '<path d="M0-13L13 10H-13Z" fill="#7b3a8c" stroke="#7b3a8c" stroke-width="4" stroke-linejoin="round"/>'),
+              (*((.55, .93) if w > 600 else (.1, .94)), '<rect x="-9" y="-9" width="18" height="18" rx="4" fill="#12805a"/>')]
+    floats = "".join(f'<g transform="translate({n(w * fx)} {n(h * fy)})"><g class="o" style="animation-delay:-{i * 1.7:.1f}s">{d}</g></g>'
+                     for i, (fx, fy, d) in enumerate(shapes))
+    return (f'<g transform="translate({cx} {cy})"><g class="ray" fill="{YELLOW}" fill-opacity=".28">{rays}</g></g>{floats}')
+
+
 def hero(name, w, h, name_size, tx, ty, role_size, cols, rows):
     cycle, slot = 13.5, 4.5  # negative delays below keep the first frame from being blank
     css = f"""
@@ -91,14 +125,24 @@ def hero(name, w, h, name_size, tx, ty, role_size, cols, rows):
 @keyframes lit{{0%{{opacity:0}}4%{{opacity:1}}32%,100%{{opacity:0}}}}
 .b{{animation:drift 14s ease-in-out infinite alternate}}
 @keyframes drift{{to{{transform:translate(-60px,40px)}}}}
+.q{{transform-box:fill-box;transform-origin:50% 100%;animation:q 3.6s ease-in-out infinite}}
+@keyframes q{{0%,38%,100%{{transform:none}}6%{{transform:scale(1.12,.84)}}15%{{transform:translateY(-9px) scale(.96,1.04) rotate(-5deg)}}25%{{transform:scale(1.08,.9)}}31%{{transform:translateY(-5px)}}}}
+.ray{{animation:ray 40s linear infinite}}@keyframes ray{{to{{transform:rotate(360deg)}}}}
+.o{{transform-box:fill-box;transform-origin:center;animation:o 5s ease-in-out infinite alternate}}
+@keyframes o{{from{{transform:translateY(-9px) rotate(-25deg)}}to{{transform:translateY(9px) rotate(35deg)}}}}
+.hi{{transform-box:fill-box;transform-origin:60% 100%;animation:hi 2.6s ease-in-out infinite}}
+@keyframes hi{{0%,60%,100%{{transform:none}}10%,30%,50%{{transform:rotate(20deg)}}20%,40%{{transform:rotate(-12deg)}}}}
 """
     defs = (f'<radialGradient id="glow"><stop stop-color="{YELLOW}" stop-opacity=".85"/>'
             f'<stop offset="1" stop-color="{YELLOW}" stop-opacity="0"/></radialGradient>'
             f'<clipPath id="c"><rect width="{w}" height="{h}" rx="18"/></clipPath>')
     b = [panel(w, h, ORANGE, ORANGE), f'<g clip-path="url(#c)"><circle class="b" cx="{w * .8}" cy="{h * .35}" r="{h * .8}" '
                       f'fill="url(#glow)"/></g>']
-    b.append(text("Pranjal Parmar", tx, ty, name_size, "800", INK))
-    ry = ty + name_size * .95
+    b.append(f'<g clip-path="url(#c)">{backdrop(cols[1], rows[1], w, h)}</g>')
+    b.append(text("Hi, I'm", tx, ty - name_size * 1.08, 24, "800", INK))
+    b.append(waving_hand(tx + width("Hi, I'm", 24, "800") + 12, ty - name_size * 1.08 - 24))
+    b.append(big_word("Pranjal", tx, ty, name_size, 0) + big_word("Parmar", tx, ty + name_size * 1.04, name_size, 7))
+    ry = ty + name_size * 1.04 + 58
     for i, p in enumerate(PHRASES):
         for j, d in enumerate(glyph_paths(p, tx, ry, role_size, "600")):
             hidden = ' opacity="0"' if i else ""
@@ -502,16 +546,27 @@ def title(slug, label):
 
 # ---------- contribution activity ----------
 
-def fetch_days():
-    q = ('{user(login:"%s"){contributionsCollection{contributionCalendar{weeks{contributionDays'
-         '{contributionCount date}}}}}}' % USER)
-    req = urllib.request.Request("https://api.github.com/graphql", json.dumps({"query": q}).encode(),
+def graphql(query):
+    req = urllib.request.Request("https://api.github.com/graphql", json.dumps({"query": query}).encode(),
                                  {"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "User-Agent": "readme-build"})
     with urllib.request.urlopen(req, timeout=30) as r:
         data = json.load(r)
     if data.get("errors"):
         sys.exit(f"GitHub API error: {data['errors']}")
-    return data["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
+    return data["data"]["user"]
+
+
+def fetch_days():
+    """Every day since the account was created. The API returns at most one year per request field."""
+    joined = dt.date.fromisoformat(graphql('{user(login:"%s"){createdAt}}' % USER)["createdAt"][:10])
+    today = dt.datetime.now(dt.timezone.utc).date()
+    fields = " ".join(
+        f'y{y}:contributionsCollection(from:"{y}-01-01T00:00:00Z",to:"{min(today, dt.date(y, 12, 31))}T23:59:59Z")'
+        "{contributionCalendar{weeks{contributionDays{contributionCount date}}}}" for y in range(joined.year, today.year + 1))
+    user = graphql('{user(login:"%s"){%s}}' % (USER, fields))
+    found = {dt.date.fromisoformat(d["date"]): d["contributionCount"]
+             for c in user.values() for wk in c["contributionCalendar"]["weeks"] for d in wk["contributionDays"]}
+    return {d: found[d] for d in sorted(found) if joined <= d <= today}
 
 
 def day(d, year=True):
@@ -548,19 +603,19 @@ def streaks(counts):
     return current, max(runs, key=lambda r: r[1] - r[0], default=None)
 
 
-def activity(name, w, weeks, all_days, per_row):
-    counts = [d["contributionCount"] for d in all_days]
-    dates = [dt.date.fromisoformat(d["date"]) for d in all_days]
+def activity(name, w, history, week_count, per_row):
+    dates, counts = list(history), list(history.values())
     current, longest = streaks(counts)
     best = counts.index(max(counts))
     runs = [(length(r), "day" if length(r) == 1 else "days", span(dates, r)) for r in (current, longest)]
-    stats = [(f"{sum(counts):,}", "", "contributions", f"{dates[0]:%b %Y} to {dates[-1]:%b %Y}"),
+    stats = [(f"{sum(counts):,}", "", "contributions", f"since {dates[0]:%b %Y}"),
              (str(runs[0][0]), runs[0][1], "current streak", runs[0][2]),
              (str(runs[1][0]), runs[1][1], "longest streak", runs[1][2]),
              (str(counts[best]), "", "most in one day", day(dates[best]))]
     css = """.w{animation:w 5s ease-in-out infinite both}
 @keyframes w{0%,30%,100%{opacity:.72}12%{opacity:1}}
 .i{transform-box:fill-box}
+.yr{transform-origin:left;animation:yr 7s cubic-bezier(.2,.8,.2,1) infinite}@keyframes yr{0%{transform:scaleX(0)}18%,100%{transform:none}}
 .sq{animation:sq 2.7s ease-in-out infinite}@keyframes sq{0%,60%,100%{opacity:.25}20%{opacity:1}}
 .fl{transform-origin:50% 100%;animation:fl .9s ease-in-out infinite alternate}
 @keyframes fl{0%{transform:scale(1,.9) skewX(-5deg)}50%{transform:scale(.93,1.08) skewX(3deg)}100%{transform:scale(1.05,.95) skewX(6deg)}}
@@ -590,17 +645,41 @@ def activity(name, w, weeks, all_days, per_row):
         b.append(text(label, x + 16, y + 80, 15.5, "600", INK))
         b.append(f'<rect x="{n(x + 12)}" y="{n(y + 95)}" width="{n(width(when, 12.5, "600") + 20)}" height="27" rx="13.5" fill="{INK}"/>'
                  + text(when, x + 22, y + 113, 12.5, "600", color))
-    top = pad + ((len(stats) - 1) // per_row + 1) * (th + gap) + 10
+    y = pad + ((len(stats) - 1) // per_row + 1) * (th + gap) + 16
+
+    # one bar per year on GitHub
+    years = {}
+    for d, c in history.items():
+        years[d.year] = years.get(d.year, 0) + c
+    b.append(text("Year by year", pad, y + 12, 15, "600"))
+    y += 28
+    bar_w = w - 2 * pad - 50
+    for i, (yr, total) in enumerate(years.items()):
+        color = ("#ffd23f", "#ff9a5c", "#ffb3d1", "#9ad4ff", "#8ee6a8")[i % 5]
+        size = max(6, (bar_w - 60) * total / max(max(years.values()), 1))
+        b.append(text(str(yr), pad, y + 15, 14, "600")
+                 + f'<rect x="{pad + 50}" y="{y}" width="{n(bar_w)}" height="20" rx="6" fill="#1c4738"/>'
+                 + f'<rect class="i yr" style="animation-delay:{i * .15 - 1.5:.2f}s" x="{pad + 50}" y="{y}" width="{n(size)}" height="20" rx="6" fill="{color}"/>'
+                 + text(f"{total:,}", pad + 58 + size, y + 15, 14, "600"))
+        y += 27
+    y += 16
+    b.append(text(f"Last {'12' if week_count > 26 else '6'} months", pad, y + 12, 15, "600"))
+    top = y + 26
+
+    # calendar columns run Sunday to Saturday
+    first = dates[-1] - dt.timedelta(days=dates[-1].isoweekday() % 7 + 7 * (week_count - 1))
+    weeks = [[first + dt.timedelta(days=7 * k + m) for m in range(7)] for k in range(week_count)]
     step = (w - 2 * pad + 3) / len(weeks)
     size = step - 3
     ramp = ["#1c4738", "#2f8a5b", "#8ccf4d", YELLOW, ORANGE]
-    active = sorted(c for c in counts if c)
+    active = sorted(c for d, c in history.items() if c and d >= first)
     cuts = [active[len(active) * q // 4] for q in (1, 2, 3)] if active else [1, 1, 1]
     for i, week in enumerate(weeks):
         cells = []
-        for d in week["contributionDays"]:
-            c = d["contributionCount"]
-            row = dt.date.fromisoformat(d["date"]).isoweekday() % 7
+        for row, d in enumerate(week):
+            if d > dates[-1]:
+                continue
+            c = history.get(d, 0)
             level = 0 if not c else 1 + sum(c >= q for q in cuts)
             cells.append(f'<rect x="{n(pad + i * step)}" y="{n(top + row * step)}" width="{n(size)}" height="{n(size)}" '
                          f'rx="{n(size * .25)}" fill="{ramp[level]}"/>')
@@ -610,10 +689,9 @@ def activity(name, w, weeks, all_days, per_row):
 
 
 def build_activity():
-    weeks = fetch_days()
-    days = [d for wk in weeks for d in wk["contributionDays"]]
-    activity("activity.svg", 880, weeks, days, 4)
-    activity("activity-mobile.svg", 440, weeks[-26:], days, 2)
+    history = fetch_days()
+    activity("activity.svg", 880, history, 53, 4)
+    activity("activity-mobile.svg", 440, history, 26, 2)
 
 
 # ---------- profile views ----------
@@ -675,8 +753,8 @@ def build_views():
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     if "activity" not in sys.argv[1:]:
-        hero("hero.svg", 880, 330, 50, 40, 136, 21, (522, 667, 812), (85, 165, 245))
-        hero("hero-mobile.svg", 440, 430, 47, 26, 82, 21, (74, 220, 366), (262, 322, 382))
+        hero("hero.svg", 880, 412, 84, 40, 154, 21, (522, 667, 812), (116, 206, 296))
+        hero("hero-mobile.svg", 440, 602, 84, 26, 146, 21, (74, 220, 366), (434, 494, 554))
         for i, b in enumerate([("portfolio", "Portfolio", ORANGE, INK), ("linkedin", "LinkedIn", "#0a66c2", WHITE),
                                ("leetcode", "LeetCode", "#ffc53d", INK), ("x", "Twitter / X", "#0b6b45", WHITE),
                                ("email", "Email", "#b42335", WHITE)]):

@@ -84,7 +84,7 @@
 
 <picture>
     <source media="(max-width: 600px)" srcset="assets/activity-mobile.svg">
-    <img src="assets/activity.svg" width="100%" alt="GitHub contribution graph for the past year">
+    <img src="assets/activity.svg" width="100%" alt="GitHub contributions since joining, by year, with streaks and the latest activity">
   </picture>
 
 <h3><img src="assets/title-profile-views.svg" height="58" alt="Profile views"></h3>
