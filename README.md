@@ -87,8 +87,6 @@
     <img src="assets/activity.svg" width="100%" alt="GitHub contributions since joining, by year, with streaks and the latest activity">
   </picture>
 
-<h3><picture><source media="(max-width: 600px)" srcset="assets/title-profile-views-mobile.svg"><img src="assets/title-profile-views.svg" width="100%" alt="Profile views"></picture></h3>
-
 <picture>
   <source media="(max-width: 600px)" srcset="assets/views-mobile.svg">
   <img src="assets/views.svg" width="100%" alt="Animated profile view counter, refreshed daily">
