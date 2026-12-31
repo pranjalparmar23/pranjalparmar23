@@ -502,10 +502,10 @@ def screen(x, y, w, label, kind, content, mobile):
     return css, frame + "".join(b), h
 
 
-def card(slug, name, summary, stat, stat_label, tech, bg, label, kind, content, mobile=False):
+def card(slug, name, summary, stat, stat_label, tech, bg, label, kind, content, mobile=False, window_left=False):
     light = bg == CREAM
     ink, soft, accent, link = (INK2, "#3f5a4c", "#12703a", "#12703a") if light else (WHITE, "#d8efe0", GOLD, LEAF)
-    w, tx, tw = (440, 26, 388) if mobile else (880, 34, 350)
+    w, tx, tw = (440, 26, 388) if mobile else (880, 496 if window_left else 34, 350)
     t, y = [], 34 if mobile else 38
     size = 31
     y += size * .75
@@ -534,7 +534,7 @@ def card(slug, name, summary, stat, stat_label, tech, bg, label, kind, content, 
     else:
         _, _, wh = screen(0, 0, 432, label, kind, content, False)
         h = max(y + 34, wh + 56)
-        css, win, _ = screen(414, round((h - wh) / 2), 432, label, kind, content, False)
+        css, win, _ = screen(34 if window_left else 414, round((h - wh) / 2), 432, label, kind, content, False)
         shift = (h - (y + 34)) / 2
         t = [f'<g transform="translate(0 {n(shift)})">'] + t + ["</g>"]
     svg(f"project-{slug}{'-mobile' if mobile else ''}.svg", w, h, f"{name}: {summary}", css + title_css + GO_CSS, panel(w, h, bg, bg) + win + "".join(t))
@@ -793,8 +793,8 @@ if __name__ == "__main__":
         about("about-mobile.svg", 440, 21)
         paper("paper.svg", 880)
         paper("paper-mobile.svg", 440)
-        for c in CARDS:
-            card(*c)
+        for i, c in enumerate(CARDS):
+            card(*c, window_left=i % 2 == 0)
             card(*c, mobile=True)
         for t in TITLES:
             title(*t, mobile=False)
