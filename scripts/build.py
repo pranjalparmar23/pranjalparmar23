@@ -1,7 +1,7 @@
 """Builds the animated SVGs used by the profile README.
 
     python scripts/build.py            rebuild everything
-    python scripts/build.py activity   only the contribution graph and view count (daily workflow)
+    python scripts/build.py activity   only the contribution graph, pull requests and view count (daily workflow)
 
 The activity graph needs GITHUB_TOKEN. Standard library only.
 Text is drawn as outlines because GitHub blocks web fonts inside images.
@@ -582,20 +582,33 @@ def graphql(query):
         data = json.load(r)
     if data.get("errors"):
         sys.exit(f"GitHub API error: {data['errors']}")
-    return data["data"]["user"]
+    return data["data"]
 
 
 def fetch_days():
     """Every day since the account was created. The API returns at most one year per request field."""
-    joined = dt.date.fromisoformat(graphql('{user(login:"%s"){createdAt}}' % USER)["createdAt"][:10])
+    joined = dt.date.fromisoformat(graphql('{user(login:"%s"){createdAt}}' % USER)["user"]["createdAt"][:10])
     today = dt.datetime.now(dt.timezone.utc).date()
     fields = " ".join(
         f'y{y}:contributionsCollection(from:"{y}-01-01T00:00:00Z",to:"{min(today, dt.date(y, 12, 31))}T23:59:59Z")'
         "{contributionCalendar{weeks{contributionDays{contributionCount date}}}}" for y in range(joined.year, today.year + 1))
-    user = graphql('{user(login:"%s"){%s}}' % (USER, fields))
+    user = graphql('{user(login:"%s"){%s}}' % (USER, fields))["user"]
     found = {dt.date.fromisoformat(d["date"]): d["contributionCount"]
              for c in user.values() for wk in c["contributionCalendar"]["weeks"] for d in wk["contributionDays"]}
     return {d: found[d] for d in sorted(found) if joined <= d <= today}
+
+
+def fetch_pulls():
+    """Pull requests opened, as (public, private).
+
+    Only the owner's own token can count private ones, so a local run saves that number for the daily workflow to reuse.
+    """
+    saved = ROOT / "private-pulls.json"
+    count = '%s:search(query:"author:%s type:pr is:%s",type:ISSUE){issueCount}'
+    data = graphql("{viewer{login} %s %s}" % tuple(count % (k, USER, k) for k in ("public", "private")))
+    if data["viewer"]["login"] == USER:
+        saved.write_text(json.dumps({"private": data["private"]["issueCount"]}) + "\n")
+    return data["public"]["issueCount"], json.loads(saved.read_text())["private"]
 
 
 def day(d, year=True):
@@ -632,7 +645,7 @@ def streaks(counts):
     return current, max(runs, key=lambda r: r[1] - r[0], default=None)
 
 
-def activity(name, w, history, week_count, per_row):
+def activity(name, w, history, pulls, week_count, per_row):
     dates, counts = list(history), list(history.values())
     current, longest = streaks(counts)
     best = counts.index(max(counts))
@@ -652,7 +665,27 @@ def activity(name, w, history, week_count, per_row):
         b.append(f'<path d="M{n(x)} {n(y)}h{n(tw)}" stroke="{LEAF if i == 0 else "#4f7f68"}" stroke-width="2"/>'
                  + text(v, x, y + 46, 38, "800") + (text(unit, x + width(v, 38, "800") + 7, y + 46, 16, "600", "#d8efe0") if unit else "")
                  + text(label, x, y + 72, 15, "600", GOLD) + text(when, x, y + 94, 13.5, "400", "#b7d3c4"))
-    y = 34 + ((len(stats) - 1) // per_row + 1) * (th + 14) + 18
+    y = 34 + ((len(stats) - 1) // per_row + 1) * (th + 14)
+
+    # pull requests, split into public and private
+    public, private = pulls
+    everything = f"{public + private:,}"
+    b.append(f'<path d="M{pad} {n(y)}H{w - pad}" stroke="#4f7f68" stroke-width="2"/>' + text(everything, pad, y + 46, 38, "800"))
+    if per_row > 2:
+        b.append(text("pull requests", pad, y + 72, 15, "600", GOLD))
+        bx, by = pad + tw + gap, y + 30
+    else:
+        b.append(text("pull requests", pad + width(everything, 38, "800") + 12, y + 46, 15, "600", GOLD))
+        bx, by = pad, y + 66
+    bw = w - pad - bx
+    split = bw * public / max(public + private, 1)
+    css += (".pr{transform-box:fill-box;transform-origin:0 50%;animation:pr 8s cubic-bezier(.3,0,.1,1) infinite;animation-delay:-4s}"
+            "@keyframes pr{0%{transform:scaleX(0)}28%,100%{transform:none}}")
+    b.append(f'<g class="pr"><rect x="{n(bx)}" y="{n(by)}" width="{n(split - 2)}" height="14" rx="3" fill="{LEAF}"/>'
+             f'<rect x="{n(bx + split + 2)}" y="{n(by)}" width="{n(max(bw - split - 2, 0))}" height="14" rx="3" fill="{GOLD}"/></g>'
+             + text(f"{public:,} public", bx, by + 38, 15, "600", LEAF)
+             + text(f"{private:,} private", w - pad, by + 38, 15, "600", GOLD, "end"))
+    y = by + 38 + 44
 
     # running total since the account was opened, with each year's own count under it
     b.append(text("All contributions, added up", pad, y + 12, 15, "600"))
@@ -701,14 +734,15 @@ def activity(name, w, history, week_count, per_row):
             cells.append(f'<rect x="{n(pad + i * step)}" y="{n(top + row * step)}" width="{n(size)}" height="{n(size)}" rx="2" fill="{ramp[level]}"/>')
         b.append(f'<g class="w" style="animation-delay:{i * 2.6 / len(weeks):.2f}s">{"".join(cells)}</g>')
     h = top + 7 * step + 30
-    svg(name, w, h, "GitHub activity: " + ", ".join(f"{' '.join(filter(None, (v, u, t)))} ({d})" for v, u, t, d in stats), css,
+    svg(name, w, h, "GitHub activity: " + ", ".join(f"{' '.join(filter(None, (v, u, t)))} ({d})" for v, u, t, d in stats)
+        + f", {everything} pull requests ({public:,} public, {private:,} private)", css,
         panel(w, h, INK2, INK2) + "".join(b), defs)
 
 
 def build_activity():
-    history = fetch_days()
-    activity("activity.svg", 880, history, 53, 4)
-    activity("activity-mobile.svg", 440, history, 26, 2)
+    history, pulls = fetch_days(), fetch_pulls()
+    activity("activity.svg", 880, history, pulls, 53, 4)
+    activity("activity-mobile.svg", 440, history, pulls, 26, 2)
 
 
 # ---------- profile views ----------

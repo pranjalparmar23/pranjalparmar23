@@ -84,7 +84,7 @@
 
 <picture>
     <source media="(max-width: 600px)" srcset="assets/activity-mobile.svg">
-    <img src="assets/activity.svg" width="100%" alt="GitHub contributions since joining, by year, with streaks and the latest activity">
+    <img src="assets/activity.svg" width="100%" alt="GitHub contributions since joining, by year, with streaks, public and private pull requests and the latest activity">
   </picture>
 
 <picture>
