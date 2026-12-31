@@ -1,7 +1,7 @@
 <a href="https://pranjalparmar23.github.io/pranjalparmar/">
   <picture>
     <source media="(max-width: 600px)" srcset="assets/hero-mobile.svg">
-    <img src="assets/hero.svg" width="100%" alt="Pranjal Parmar, AI Engineer and Frontend Developer">
+    <img src="assets/hero.svg" width="100%" alt="Pranjal Parmar, AI Engineer and Frontend Developer, writing code at her desk until every check passes">
   </picture>
 </a>
 
@@ -86,8 +86,6 @@
     <source media="(max-width: 600px)" srcset="assets/activity-mobile.svg">
     <img src="assets/activity.svg" width="100%" alt="GitHub contributions since joining, by year, with streaks and the latest activity">
   </picture>
-
-<h3><picture><source media="(max-width: 600px)" srcset="assets/title-profile-views-mobile.svg"><img src="assets/title-profile-views.svg" width="100%" alt="Profile views"></picture></h3>
 
 <picture>
   <source media="(max-width: 600px)" srcset="assets/views-mobile.svg">
