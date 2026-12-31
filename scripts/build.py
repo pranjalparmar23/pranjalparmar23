@@ -113,7 +113,6 @@ def coder():
 .stm{stroke-dasharray:14 40;animation:stm 3s linear infinite}@keyframes stm{to{stroke-dashoffset:-54}}
 .climb{stroke-dasharray:100;animation:climb 13s ease-in-out infinite;animation-delay:-6s}
 @keyframes climb{0%,52%{stroke-dashoffset:100}70%,96%{stroke-dashoffset:0}100%{stroke-dashoffset:100}}
-.car{animation:car 1s steps(1) infinite}@keyframes car{50%{opacity:0}}
 """
     b = ['<circle cx="220" cy="176" r="168" fill="#2fbf71" fill-opacity=".16"/><circle cx="220" cy="176" r="124" fill="#2fbf71" fill-opacity=".14"/>']
     # desk and what stands on it
@@ -126,12 +125,11 @@ def coder():
     # monitor
     b.append('<rect x="40" y="38" width="360" height="218" rx="14" fill="#04100b"/><rect x="48" y="46" width="344" height="202" rx="8" fill="#0a2419"/>'
              '<path d="M246 46v202" stroke="#1d4a36" stroke-width="1.5"/>')
-    for i, (line, indent, color) in enumerate(CODE):
-        x, y = 64 + indent * 18, 78 + i * 27
-        css += appear(f"c{i}", 3 + i * 8, "translateX(-6px)")
-        b.append(f'<g class="c{i}">{text(line, x, y, 15.5, "600", color)}'
-                 f'</g>')
-    b.append(f'<rect class="car" x="{n(68 + width("ship()", 15.5, "600"))}" y="173" width="8" height="17" fill="#fff"/>')
+    typing = [(line, 64 + indent * 18, 78 + i * 27) for i, (line, indent, _) in enumerate(CODE)]
+    b += [text(line, x, y, 15.5, "600", color) for (line, x, y), (_, _, color) in zip(typing, CODE)]
+    extra, covers = letters("m", typing, 15.5, LOOP / 2 / (sum(len(line) for line, _, _ in CODE) + 2), "#0a2419")
+    css += extra
+    b += covers
     for i, label in enumerate(CHECKS):
         y = 78 + i * 27
         css += appear(f"k{i}", 44 + i * 5, "translateY(4px)")
@@ -162,7 +160,7 @@ def hero(name, w, h, name_size, tx, ty, role_size, sx, sy):
     cycle, slot = 13.5, 4.5  # negative delays keep the first frame from being blank
     css, scene = coder()
     css += f""".t{{animation:type {cycle}s linear infinite both}}
-@keyframes type{{0%{{opacity:0}}1%{{opacity:1}}31%{{opacity:1}}32.5%,100%{{opacity:0}}}}
+@keyframes type{{0%{{opacity:0}}1%{{opacity:1}}32.7%{{opacity:1}}33.2%,100%{{opacity:0}}}}
 """
     lines = [("Pranjal", ty), ("Parmar", ty + name_size * 1.04)]
     d = "".join("".join(glyph_paths(t, tx, y, name_size, "800")) for t, y in lines)
@@ -170,14 +168,15 @@ def hero(name, w, h, name_size, tx, ty, role_size, sx, sy):
     b = [panel(w, h, "#0d3f2b", "#0d3f2b"), f'<g clip-path="url(#c)"><g transform="translate({sx} {sy})">{scene}</g></g>']
     b.append(text("Hi, I'm", tx, ty - name_size * 1.05, 22, "600", "#ffd479"))
     b.append(f'<path d="{d}" fill="{TYPE}"/>')
-    extra, covers = letters("n", [(word, tx, y) for word, y in lines], name_size, .2, "#0d3f2b", TYPE)
+    extra, covers = letters("n", [(word, tx, y) for word, y in lines], name_size, .24, "#0d3f2b", TYPE)
     css += extra
     b += covers
     ry = ty + name_size * 1.04 + 56
     for i, phrase in enumerate(PHRASES):
-        for j, g in enumerate(glyph_paths(phrase, tx, ry, role_size, "600")):
+        columns = [c for c, char in enumerate(phrase) if char != " "]
+        for j, g in zip(columns, glyph_paths(phrase, tx, ry, role_size, "600")):
             hidden = ' opacity="0"' if i else ""
-            b.append(f'<path class="t" fill="#ffd479"{hidden} style="animation-delay:{i * slot + j * .04 - 1.6:.2f}s" d="{g}"/>')
+            b.append(f'<path class="t" fill="#ffd479"{hidden} style="animation-delay:{i * slot + j * .135 - 4.4:.2f}s" d="{g}"/>')
     ny = ry + role_size * 1.95
     for line in ("I build agents that plan, use tools and", "check their work, and the apps around them."):
         b.append(text(line, tx, ny, role_size * .74, "400", "#d8efe0"))
@@ -187,45 +186,25 @@ def hero(name, w, h, name_size, tx, ty, role_size, sx, sy):
 
 # ---------- shared pieces ----------
 
-def typed(key, x, y, w, h, chars, start, end, bg, loop=15):
-    """Cover that slides off a line so it reads as typed between two points of the loop, plus its caret."""
-    css = (f".v{key}{{transform-box:fill-box;transform-origin:100% 50%;animation:v{key} {loop}s steps(1) infinite;animation-delay:-{loop * .55:.1f}s}}"
-           f"@keyframes v{key}{{0%{{transform:none;animation-timing-function:steps(1)}}{start:.1f}%{{transform:none;"
-           f"animation-timing-function:steps({chars})}}{end:.1f}%,100%{{transform:scaleX(0)}}}}"
-           f".c{key}{{opacity:0;animation:c{key} {loop}s linear infinite;animation-delay:-{loop * .55:.1f}s}}"
-           f"@keyframes c{key}{{0%,{start:.1f}%{{opacity:0;transform:none}}{start + .1:.1f}%{{opacity:1;transform:none;animation-timing-function:steps({chars})}}"
-           f"{end:.1f}%{{opacity:1;transform:translateX({n(w)}px)}}{end + .1:.1f}%,100%{{opacity:0;transform:translateX({n(w)}px)}}}}")
-    body = (f'<rect class="v{key}" x="{n(x)}" y="{n(y)}" width="{n(w + 2)}" height="{n(h)}" fill="{bg}" transform="scale(0)"/>'
-            f'<rect class="c{key}" x="{n(x)}" y="{n(y + 1)}" width="2" height="{n(h - 2)}" fill="{TYPE}"/>')
-    return css, body
-
-
-def letters(prefix, words, size, pace, bg, color):
-    """Types (word, x, y) items one letter at a time, deletes them again and repeats without a break.
+def letters(prefix, words, size, pace, bg, color=TYPE):
+    """Types (word, x, y) items one letter at a time; right after the last letter it starts again from the first.
 
     A faint copy of each letter stays visible, so the words can always be read. Returns the css and one cover per word.
     """
-    count = sum(len(word) for word, _, _ in words)
-    hold, erase = .7, pace * .45
-    loop = count * pace + hold + count * erase
-    css, covers, done = "", [], 0
+    slots = sum(len(word) for word, _, _ in words) + 2  # two beats so the last letter is seen
+    loop, css, covers, done = slots * pace, "", [], 0
     for i, (word, x, y) in enumerate(words):
         k, m, w = f"{prefix}{i}", len(word), len(word) * size * CW
-        a, b = done * pace / loop * 100, (done + m) * pace / loop * 100
-        c = (count * pace + hold + (count - done - m) * erase) / loop * 100
-        d = c + m * erase / loop * 100
+        a, b = done / slots * 100, (done + m) / slots * 100
         done += m
         steps = f"animation-timing-function:steps({m})"
-        on, off = "opacity:1", "opacity:0"
-        rest = on if i == len(words) - 1 else off  # the cursor waits after the last letter
+        before = "" if i == 0 else f"0%,{a - .01:.2f}%{{opacity:0;transform:none}}"
+        after = (f"{b:.2f}%,100%{{opacity:1;transform:translateX({n(w)}px)}}" if i == len(words) - 1 else
+                 f"{b:.2f}%{{opacity:1;transform:translateX({n(w)}px)}}{b + .01:.2f}%,100%{{opacity:0;transform:translateX({n(w)}px)}}")
         css += (f".v{k}{{transform-box:fill-box;transform-origin:100% 50%;animation:v{k} {loop:.2f}s linear infinite}}"
-                f"@keyframes v{k}{{0%,{a:.2f}%{{transform:none;{steps}}}{b:.2f}%,{c:.2f}%{{transform:scaleX(0);{steps}}}{d:.2f}%,100%{{transform:none}}}}"
+                f"@keyframes v{k}{{0%,{a:.2f}%{{transform:none;{steps}}}{b:.2f}%,100%{{transform:scaleX(0)}}}}"
                 f".c{k}{{animation:c{k} {loop:.2f}s linear infinite}}"
-                f"@keyframes c{k}{{0%{{{on if a == 0 else off};transform:none}}{max(a - .01, 0):.2f}%{{{on if a == 0 else off};transform:none}}"
-                f"{a:.2f}%{{{on};transform:none;{steps}}}{b:.2f}%{{{on};transform:translateX({n(w)}px)}}"
-                f"{b + .01:.2f}%,{c - .01:.2f}%{{{rest};transform:translateX({n(w)}px)}}{c:.2f}%{{{on};transform:translateX({n(w)}px);{steps}}}"
-                f"{min(d, 99.99):.2f}%{{{on};transform:none}}" + (f"{d + .01:.2f}%{{{off};transform:none}}" if i else "") +
-                f"100%{{{on if a == 0 else off};transform:none}}}}")
+                f"@keyframes c{k}{{{before}{a:.2f}%{{opacity:1;transform:none;{steps}}}{after}}}")
         top, h = y - size * .83, size * 1.06
         covers.append(f'<rect class="v{k}" x="{n(x)}" y="{n(top)}" width="{n(w)}" height="{n(h)}" fill="{bg}" fill-opacity=".74" transform="scale(0)"/>'
                       f'<rect class="c{k}" opacity="0" x="{n(x)}" y="{n(top + 1)}" width="{n(max(2, size * .06))}" height="{n(h - 2)}" fill="{color}"/>')
@@ -279,9 +258,9 @@ def title(label, command, mobile):
     cw = len(line) * fs * CW
     x = w - pad - cw - 6
     base = h / 2 + size * .35
-    css, cover = typed("t", x + fs * 1.2, h / 2 - fs * .85, cw - fs * 1.2, fs * 1.6, len(command), 4, 22, FOREST, 9)
+    css, covers = letters("t", [(command, x + fs * 1.2, h / 2 + fs * .35)], fs, .2, FOREST)
     b = (panel(w, h, FOREST, FOREST, 14) + text(label, pad, base, size, "800")
-         + text(line, x, h / 2 + fs * .35, fs, "600", GOLD) + cover)
+         + text(line, x, h / 2 + fs * .35, fs, "600", GOLD) + "".join(covers))
     svg(f"title-{label.lower().replace(' ', '-')}{'-mobile' if mobile else ''}.svg", w, h, label, css, b)
 
 
@@ -322,7 +301,7 @@ def about(name, w, size):
         if key:
             mark(start, x - space)
             k += 1
-    extra, covers = letters("s", skills, size, .16, CREAM, TYPE_DARK)
+    extra, covers = letters("s", skills, size, .2, CREAM, TYPE_DARK)
     css += extra
     words += covers
     y += 38
@@ -454,8 +433,7 @@ def screen(x, y, w, label, kind, content, mobile):
         gutter = 14 if mobile else 40
         fs = min(12.5, (w - gutter - 14) / max(map(len, lines)) / CW)
         lh, cw = 21, fs * CW
-        total = sum(len(t) - len(t.lstrip()) and len(t.lstrip()) or len(t) for t in lines)
-        at = 3
+        bodies = []
         for i, t in enumerate(lines):
             ly = top + 24 + i * lh
             if not mobile:
@@ -465,11 +443,9 @@ def screen(x, y, w, label, kind, content, mobile):
                     b.append(text(m.group(), x + gutter + m.start() * cw, ly, fs, "400", SHADES[m.lastgroup]))
             body = t.lstrip()
             if body:
-                span_ = len(body) * 36 / total
-                c, cover = typed(i, x + gutter + (len(t) - len(body)) * cw - 1, ly - 14, len(body) * cw + 1, 19, len(body), at, at + span_, SCREEN)
-                css += c
-                b.append(cover)
-                at += span_ + .3
+                bodies.append((body, x + gutter + (len(t) - len(body)) * cw, ly))
+        css, covers = letters("k", bodies, fs, .06, SCREEN)
+        b += covers
         h = 40 + 24 + len(lines) * lh
     elif kind == "steps":
         css += "@keyframes sw{to{transform:rotate(360deg)}}.sw{transform-box:fill-box;transform-origin:center;animation:sw 1.6s linear infinite}"
@@ -502,10 +478,10 @@ def screen(x, y, w, label, kind, content, mobile):
     return css, frame + "".join(b), h
 
 
-def card(slug, name, summary, stat, stat_label, tech, bg, label, kind, content, mobile=False):
+def card(slug, name, summary, stat, stat_label, tech, bg, label, kind, content, mobile=False, window_left=False):
     light = bg == CREAM
     ink, soft, accent, link = (INK2, "#3f5a4c", "#12703a", "#12703a") if light else (WHITE, "#d8efe0", GOLD, LEAF)
-    w, tx, tw = (440, 26, 388) if mobile else (880, 34, 350)
+    w, tx, tw = (440, 26, 388) if mobile else (880, 496 if window_left else 34, 350)
     t, y = [], 34 if mobile else 38
     size = 31
     y += size * .75
@@ -514,7 +490,7 @@ def card(slug, name, summary, stat, stat_label, tech, bg, label, kind, content, 
         t.append(text(line, tx, y, size, "800", TYPE_DARK if light else TYPE))
         title.append((line, tx, y))
         y += size * 1.16
-    title_css, covers = letters("t", title, size, .15, bg, TYPE_DARK if light else TYPE)
+    title_css, covers = letters("t", title, size, .2, bg, TYPE_DARK if light else TYPE)
     t += covers
     y += 2
     for line in wrap(summary, 15, "400", tw):
@@ -534,7 +510,7 @@ def card(slug, name, summary, stat, stat_label, tech, bg, label, kind, content, 
     else:
         _, _, wh = screen(0, 0, 432, label, kind, content, False)
         h = max(y + 34, wh + 56)
-        css, win, _ = screen(414, round((h - wh) / 2), 432, label, kind, content, False)
+        css, win, _ = screen(34 if window_left else 414, round((h - wh) / 2), 432, label, kind, content, False)
         shift = (h - (y + 34)) / 2
         t = [f'<g transform="translate(0 {n(shift)})">'] + t + ["</g>"]
     svg(f"project-{slug}{'-mobile' if mobile else ''}.svg", w, h, f"{name}: {summary}", css + title_css + GO_CSS, panel(w, h, bg, bg) + win + "".join(t))
@@ -793,8 +769,8 @@ if __name__ == "__main__":
         about("about-mobile.svg", 440, 21)
         paper("paper.svg", 880)
         paper("paper-mobile.svg", 440)
-        for c in CARDS:
-            card(*c)
+        for i, c in enumerate(CARDS):
+            card(*c, window_left=i % 2 == 0)
             card(*c, mobile=True)
         for t in TITLES:
             title(*t, mobile=False)
