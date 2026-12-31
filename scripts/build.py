@@ -28,6 +28,7 @@ class Pal:
     def __init__(self, bg, surface, line, a, b, c, ink=WHITE, muted="#ffffff"):
         self.bg, self.surface, self.line, self.a, self.b, self.c = bg, surface, line, a, b, c
         self.ink, self.muted = ink, muted
+        self.inset = surface if ink == WHITE else "#f8e7bd"
 
 
 REDUCED = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
@@ -79,148 +80,123 @@ def panel(w, h, fill, line, r=18):
 PHRASES = ["AI Engineer & Frontend Developer", "Multi-agent systems in LangGraph", "Full-stack apps, React to Docker"]
 
 
-def big_word(word, x, y, size, first):
-    """Sticker letters: coloured face, thick outline and a solid drop, each hopping in turn."""
-    faces = ("#ffffff", "#ffe45c", "#8fe3ff", "#ffb3d1", "#a5f0c0")
-    out = []
-    k = max(size / 84, .42)
-    for i, c in enumerate(word):
-        if c == " ":
-            x += size * .34
-            continue
-        d = next(glyph_paths(c, x, y, size, "800"))
-        drop = "".join(f'<path d="{d}" transform="translate({n(m * k)} {n(m * k)})"/>' for m in (3, 6))
-        out.append(f'<g class="q" style="animation-delay:{(first + i) * .11 - 2:.2f}s">'
-                   f'<g fill="{INK}" stroke="{INK}" stroke-width="{n(7 * k)}" stroke-linejoin="round"><path d="{d}"/>{drop}</g>'
-                   f'<path d="{d}" fill="{faces[(first + i) % len(faces)]}"/></g>')
-        x += width(c, size, "800") + 5 * k
-    return "".join(out)
+def big_word(word, x, y, size, fill=WHITE):
+    return text(word, x, y, size, "800", fill)
 
 
 def big_width(word, size):
-    k = max(size / 84, .42)
-    return sum(size * .34 if c == " " else width(c, size, "800") + 5 * k for c in word)
+    return width(word, size, "800")
 
 
-STICKER_CSS = """.q{transform-box:fill-box;transform-origin:50% 100%;animation:q 3.6s ease-in-out infinite}
-@keyframes q{0%,38%,100%{transform:none}6%{transform:scale(1.12,.84)}15%{transform:translateY(-12%) scale(.96,1.04) rotate(-5deg)}25%{transform:scale(1.08,.9)}31%{transform:translateY(-6%)}}
-.ray{animation:ray 40s linear infinite}@keyframes ray{to{transform:rotate(360deg)}}
-.o{transform-box:fill-box;transform-origin:center;animation:o 5s ease-in-out infinite alternate}
-@keyframes o{from{transform:translateY(-6px) rotate(-25deg)}to{transform:translateY(6px) rotate(35deg)}}
+LOOP = 13  # seconds for one round of write, test, ship
+
+
+def appear(cls, at, move=""):
+    """Element shows up at `at` percent of the loop and stays until the loop restarts."""
+    hidden = f"opacity:0;transform:{move or 'none'}"
+    return (f".{cls}{{animation:{cls} {LOOP}s ease-out infinite;animation-delay:-6s}}"
+            f"@keyframes {cls}{{0%,{at}%{{{hidden}}}{at + 2}%,96%{{opacity:1;transform:none}}100%{{{hidden}}}}}")
+
+
+CODE = [("while not solved:", 0, "#ff9d7a"), ("plan()", 1, "#ffd479"), ("build()", 1, "#ffd479"), ("test()", 1, "#ffd479"),
+        ("ship()", 0, "#8be0b4")]
+CHECKS = ["Agents", "API", "Interface"]
+
+
+def coder():
+    """A woman at her desk, seen from behind: code gets written, checks pass, she celebrates. 440 x 412 box."""
+    css = """.arm{animation:arm 13s cubic-bezier(.4,0,.2,1) infinite;animation-delay:-6s}
+@keyframes arm{0%,66%,86%,100%{transform:rotate(-16deg)}70%,82%{transform:rotate(-138deg)}76%{transform:rotate(-130deg)}}
+.fore{animation:fore 13s cubic-bezier(.4,0,.2,1) infinite;animation-delay:-6s}
+@keyframes fore{0%,66%,86%,100%{transform:rotate(112deg)}70%,82%{transform:rotate(-36deg)}76%{transform:rotate(-48deg)}}
+.typ{animation:typ .42s ease-in-out infinite alternate}@keyframes typ{to{transform:translateY(-2.5px)}}
+.hd{animation:hd 6.5s ease-in-out infinite;transform-origin:220px 290px}
+@keyframes hd{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.stm{stroke-dasharray:14 40;animation:stm 3s linear infinite}@keyframes stm{to{stroke-dashoffset:-54}}
+.climb{stroke-dasharray:100;animation:climb 13s ease-in-out infinite;animation-delay:-6s}
+@keyframes climb{0%,52%{stroke-dashoffset:100}70%,96%{stroke-dashoffset:0}100%{stroke-dashoffset:100}}
+.car{animation:car 1s steps(1) infinite}@keyframes car{50%{opacity:0}}
 """
+    b = ['<circle cx="220" cy="176" r="168" fill="#ff7a59" fill-opacity=".16"/><circle cx="220" cy="176" r="124" fill="#ff7a59" fill-opacity=".14"/>']
+    # desk and what stands on it
+    b.append('<rect x="8" y="296" width="424" height="13" rx="4" fill="#d98a5b"/><path d="M34 309v110M406 309v110" stroke="#a9623d" stroke-width="10"/>')
+    b.append('<path d="M196 252h48l6 44h-60z" fill="#1a0a18"/>')
+    b.append('<path d="M46 268c-20-10-24-34-20-50 14 8 24 24 22 46M50 266c-4-24 8-44 24-52 4 20-4 42-20 54" fill="#3fa37a"/>'
+             '<path d="M32 264h36l-5 32H37z" fill="#f2c14e"/>')
+    b.append('<path d="M374 272h28v16a8 8 0 0 1-8 8h-12a8 8 0 0 1-8-8z" fill="#fff"/><path d="M402 276h5a6 6 0 0 1 0 12h-5" fill="none" stroke="#fff" stroke-width="3.5"/>'
+             '<path class="stm" d="M383 266c-5-8 5-12 0-22M393 266c-5-8 5-12 0-22" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/>')
+    # monitor
+    b.append('<rect x="40" y="38" width="360" height="218" rx="14" fill="#1a0a18"/><rect x="48" y="46" width="344" height="202" rx="8" fill="#2b1429"/>'
+             '<path d="M246 46v202" stroke="#4b2a47" stroke-width="1.5"/>')
+    for i, (line, indent, color) in enumerate(CODE):
+        x, y = 64 + indent * 18, 78 + i * 27
+        css += appear(f"c{i}", 3 + i * 8, "translateX(-6px)")
+        b.append(f'<g class="c{i}">{text(line, x, y, 15.5, "600", color)}'
+                 f'</g>')
+    b.append(f'<rect class="car" x="{n(68 + width("ship()", 15.5, "600"))}" y="173" width="8" height="17" fill="#fff"/>')
+    for i, label in enumerate(CHECKS):
+        y = 78 + i * 27
+        css += appear(f"k{i}", 44 + i * 5, "translateY(4px)")
+        b.append(f'<circle cx="269" cy="{y - 5}" r="8.5" fill="none" stroke="#6b4566" stroke-width="2"/>'
+                 f'<g class="k{i}"><circle cx="269" cy="{y - 5}" r="9.5" fill="#3fa37a"/><path d="M264.500 {y - 5}l3.500 3.500 6-7" fill="none" '
+                 f'stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>' + text(label, 287, y, 14.5, "600"))
+    b.append('<path class="climb" pathLength="100" d="M264 206L286 198 306 202 328 182 348 178 376 154" fill="none" stroke="#ffd479" '
+             'stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>')
+    # her: right arm rises when the checks pass
+    skin, jacket, dark = "#c98f6b", "#f4efe9", "#d9cfc6"
+    b.append(f'<g transform="translate(272 334)"><g class="arm"><path d="M0 0V60" stroke="{jacket}" stroke-width="30" stroke-linecap="round"/>'
+             f'<g transform="translate(0 60)"><g class="fore"><path d="M0 0V50" stroke="{jacket}" stroke-width="25" stroke-linecap="round"/>'
+             f'<path d="M0 60v8" stroke="{skin}" stroke-width="21" stroke-linecap="round"/></g></g></g></g>')
+    b.append(f'<path class="typ" d="M168 336L150 386" stroke="{jacket}" stroke-width="30" stroke-linecap="round"/>')
+    b.append(f'<path d="M203 286h34v30h-34z" fill="{skin}"/>'
+             f'<path d="M220 306c30 4 58 8 66 34 5 22 5 50 5 80H149c0-30 0-58 5-80 8-26 36-30 66-34z" fill="{jacket}"/>'
+             f'<path d="M220 372v46" stroke="{dark}" stroke-width="2.5"/>')
+    hair = "#1d0d14"
+    b.append(f'<g class="hd"><path d="M220 196c-31 0-47 23-46 52 1 27-9 44-13 66-4 24 8 44 24 46 8 8 21 3 28-3 8 9 22 8 29 1 17 3 33-16 32-40-1-26-9-42-8-68 1-31-15-54-46-54z" fill="{hair}"/>'
+             '<path d="M197 222c-9 26 2 48-9 74-5 14-4 30 2 42M220 214c-4 34 4 62-2 92-2 12 0 24 2 34M243 224c8 28-2 46 7 72 5 14 4 28-1 40" fill="none" stroke="#57303a" stroke-width="2.5" stroke-linecap="round"/>'
+             '<path d="M175 250c-4-40 16-62 45-62s49 22 45 62" fill="none" stroke="#f2c14e" stroke-width="7"/>'
+             '<rect x="165" y="238" width="17" height="36" rx="8.5" fill="#f2c14e"/><rect x="258" y="238" width="17" height="36" rx="8.5" fill="#f2c14e"/></g>')
+    b.append('<path d="M150 440v-42c0-14 10-22 24-22h92c14 0 24 8 24 22v42z" fill="#7d2c4d"/>')
+    return css, "".join(b)
 
 
-def sunburst(cx, cy, w, h, color, opacity, r=18):
-    """Turning rays clipped to a panel."""
-    rays = "".join(f'<path d="M0 0L-55 -900H55Z" transform="rotate({a})"/>' for a in range(0, 360, 30))
-    return (f'<clipPath id="sb"><rect width="{n(w)}" height="{n(h)}" rx="{r}"/></clipPath><g clip-path="url(#sb)">'
-            f'<g transform="translate({n(cx)} {n(cy)})"><g class="ray" fill="{color}" fill-opacity="{opacity}">{rays}</g></g></g>')
-
-
-def floaters(spots):
-    """Small outlined shapes: (x, y, colour) each."""
-    kinds = ('<circle r="8" fill="none" stroke="{c}" stroke-width="5"/>',
-             '<path d="M-9 0H9M0-9V9" stroke="{c}" stroke-width="6" stroke-linecap="round"/>',
-             '<path d="M0-10L10 8H-10Z" fill="{c}" stroke="{c}" stroke-width="3" stroke-linejoin="round"/>',
-             '<rect x="-7" y="-7" width="14" height="14" rx="3" fill="{c}"/>')
-    return "".join(f'<g transform="translate({n(x)} {n(y)})"><g class="o" style="animation-delay:-{i * 1.7:.1f}s">'
-                   f'{kinds[i % 4].replace("{c}", c)}</g></g>' for i, (x, y, c) in enumerate(spots))
-
-
-def waving_hand(x, y):
-    fingers = "".join(f'<path d="M{a} 17V{b}"/>' for a, b in ((8, 7), (14, 4), (20, 5), (26, 9)))
-    shape = f'{fingers}<path d="M8 17h18v5a7 7 0 0 1-7 7h-4a8 8 0 0 1-7-5L2 17"/>'
-    return (f'<g transform="translate({n(x)} {n(y)})"><g class="hi" stroke-linecap="round" stroke-linejoin="round">'
-            f'<g fill="{INK}" stroke="{INK}" stroke-width="9">{shape}</g>'
-            f'<g fill="{YELLOW}" stroke="{YELLOW}" stroke-width="4.5">{shape}</g></g></g>')
-
-
-def backdrop(cx, cy, w, h):
-    """Slow sunburst behind the graph, plus a few floating shapes."""
-    rays = "".join(f'<path d="M0 0L-55 -900H55Z" transform="rotate({a})"/>' for a in range(0, 360, 30))
-    shapes = [(*((.47, .12) if w > 600 else (.6, .06)), '<circle r="10" fill="none" stroke="#c2255c" stroke-width="6"/>'),
-              (.95, .9, '<path d="M-11 0H11M0-11V11" stroke="#1f6fc4" stroke-width="7" stroke-linecap="round"/>'),
-              (.93, .09, '<path d="M0-13L13 10H-13Z" fill="#7b3a8c" stroke="#7b3a8c" stroke-width="4" stroke-linejoin="round"/>'),
-              (*((.55, .93) if w > 600 else (.1, .94)), '<rect x="-9" y="-9" width="18" height="18" rx="4" fill="#12805a"/>')]
-    floats = "".join(f'<g transform="translate({n(w * fx)} {n(h * fy)})"><g class="o" style="animation-delay:-{i * 1.7:.1f}s">{d}</g></g>'
-                     for i, (fx, fy, d) in enumerate(shapes))
-    return (f'<g transform="translate({cx} {cy})"><g class="ray" fill="{YELLOW}" fill-opacity=".28">{rays}</g></g>{floats}')
-
-
-def hero(name, w, h, name_size, tx, ty, role_size, cols, rows):
-    cycle, slot = 13.5, 4.5  # negative delays below keep the first frame from being blank
-    css = f"""
-.t{{animation:type {cycle}s linear infinite both}}
-@keyframes type{{0%{{opacity:0;transform:translateY(7px)}}1.8%{{opacity:1;transform:none}}
-31%{{opacity:1;transform:none}}32.5%,100%{{opacity:0;transform:translateY(-5px)}}}}
-.e{{stroke-dasharray:22 200;stroke-dashoffset:22;animation:run 4s linear infinite both}}
-@keyframes run{{0%{{stroke-dashoffset:22}}20%,100%{{stroke-dashoffset:-100}}}}
-.n{{opacity:0;animation:lit 4s ease-out infinite both}}
-@keyframes lit{{0%{{opacity:0}}4%{{opacity:1}}32%,100%{{opacity:0}}}}
-.b{{animation:drift 14s ease-in-out infinite alternate}}
-@keyframes drift{{to{{transform:translate(-60px,40px)}}}}
-.q{{transform-box:fill-box;transform-origin:50% 100%;animation:q 3.6s ease-in-out infinite}}
-@keyframes q{{0%,38%,100%{{transform:none}}6%{{transform:scale(1.12,.84)}}15%{{transform:translateY(-9px) scale(.96,1.04) rotate(-5deg)}}25%{{transform:scale(1.08,.9)}}31%{{transform:translateY(-5px)}}}}
-.ray{{animation:ray 40s linear infinite}}@keyframes ray{{to{{transform:rotate(360deg)}}}}
-.o{{transform-box:fill-box;transform-origin:center;animation:o 5s ease-in-out infinite alternate}}
-@keyframes o{{from{{transform:translateY(-9px) rotate(-25deg)}}to{{transform:translateY(9px) rotate(35deg)}}}}
-.hi{{transform-box:fill-box;transform-origin:60% 100%;animation:hi 2.6s ease-in-out infinite}}
-@keyframes hi{{0%,60%,100%{{transform:none}}10%,30%,50%{{transform:rotate(20deg)}}20%,40%{{transform:rotate(-12deg)}}}}
+def hero(name, w, h, name_size, tx, ty, role_size, sx, sy):
+    cycle, slot = 13.5, 4.5  # negative delays keep the first frame from being blank
+    css, scene = coder()
+    css += f""".t{{animation:type {cycle}s linear infinite both}}
+@keyframes type{{0%{{opacity:0}}1%{{opacity:1}}31%{{opacity:1}}32.5%,100%{{opacity:0}}}}
+.sh{{animation:sh 6.5s ease-in-out infinite}}@keyframes sh{{0%,20%{{transform:translateX(-260px)}}75%,100%{{transform:translateX(460px)}}}}
 """
-    defs = (f'<radialGradient id="glow"><stop stop-color="{YELLOW}" stop-opacity=".85"/>'
-            f'<stop offset="1" stop-color="{YELLOW}" stop-opacity="0"/></radialGradient>'
-            f'<clipPath id="c"><rect width="{w}" height="{h}" rx="18"/></clipPath>')
-    b = [panel(w, h, ORANGE, ORANGE), f'<g clip-path="url(#c)"><circle class="b" cx="{w * .8}" cy="{h * .35}" r="{h * .8}" '
-                      f'fill="url(#glow)"/></g>']
-    b.append(f'<g clip-path="url(#c)">{backdrop(cols[1], rows[1], w, h)}</g>')
-    b.append(text("Hi, I'm", tx, ty - name_size * 1.08, 24, "800", INK))
-    b.append(waving_hand(tx + width("Hi, I'm", 24, "800") + 12, ty - name_size * 1.08 - 24))
-    b.append(big_word("Pranjal", tx, ty, name_size, 0) + big_word("Parmar", tx, ty + name_size * 1.04, name_size, 7))
-    ry = ty + name_size * 1.04 + 58
-    for i, p in enumerate(PHRASES):
-        for j, d in enumerate(glyph_paths(p, tx, ry, role_size, "600")):
+    lines = [("Pranjal", ty), ("Parmar", ty + name_size * 1.04)]
+    d = "".join("".join(glyph_paths(t, tx, y, name_size, "800")) for t, y in lines)
+    defs = (f'<clipPath id="c"><rect width="{w}" height="{h}" rx="18"/></clipPath><clipPath id="nm"><path d="{d}"/></clipPath>'
+            '<linearGradient id="sg"><stop stop-color="#ffb24d" stop-opacity="0"/><stop offset=".5" stop-color="#ff8a5c"/>'
+            '<stop offset="1" stop-color="#ffb24d" stop-opacity="0"/></linearGradient>')
+    b = [panel(w, h, "#4a1535", "#4a1535"), f'<g clip-path="url(#c)"><g transform="translate({sx} {sy})">{scene}</g></g>']
+    b.append(text("Hi, I'm", tx, ty - name_size * 1.05, 22, "600", "#ffd479"))
+    b.append(f'<path d="{d}" fill="#fff"/><g clip-path="url(#nm)"><rect class="sh" x="{tx}" y="{n(ty - name_size)}" width="230" '
+             f'height="{n(name_size * 2.4)}" fill="url(#sg)"/></g>')
+    ry = ty + name_size * 1.04 + 56
+    for i, phrase in enumerate(PHRASES):
+        for j, g in enumerate(glyph_paths(phrase, tx, ry, role_size, "600")):
             hidden = ' opacity="0"' if i else ""
-            b.append(f'<path class="t" fill="{INK}"{hidden} style="animation-delay:{i * slot + j * .035 - 1.6:.2f}s" d="{d}"/>')
-    ny = ry + role_size * 2.1
+            b.append(f'<path class="t" fill="#ffd479"{hidden} style="animation-delay:{i * slot + j * .04 - 1.6:.2f}s" d="{g}"/>')
+    ny = ry + role_size * 1.95
     for line in ("I build agents that plan, use tools and", "check their work, and the apps around them."):
-        b.append(text(line, tx, ny, role_size * .74, "400", "#4a1c0a"))
+        b.append(text(line, tx, ny, role_size * .74, "400", "#f6dfe8"))
         ny += role_size * 1.2
-
-    # Agent graph: a planner fans work out, the answers come back together
-    pw, ph = 88, 36
-    mid = rows[1]
-    agents = [("Research", rows[0]), ("Code", rows[1]), ("Review", rows[2])]
-    edges, pulses = [], []
-    for i, (_, y) in enumerate(agents):
-        for x1, y1, x2, y2, delay in (
-                (cols[0] + pw / 2, mid, cols[1] - pw / 2, y, .25 + i * .3),
-                (cols[1] + pw / 2, y, cols[2] - pw / 2, mid, 1.7 + i * .3)):
-            m = (x1 + x2) / 2
-            d = f"M{n(x1)} {n(y1)}C{n(m)} {n(y1)} {n(m)} {n(y2)} {n(x2)} {n(y2)}"
-            edges.append(f'<path d="{d}" stroke="{INK}" stroke-opacity=".35" stroke-width="1.5"/>')
-            pulses.append(f'<path class="e" pathLength="100" d="{d}" stroke="{INK}" stroke-width="3" '
-                          f'style="animation-delay:{delay - .9:.2f}s"/>')
-    b.append(f'<g fill="none">{"".join(edges + pulses)}</g>')
-    nodes = [("Planner", cols[0], mid, 0)] + [(t, cols[1], y, 1.05 + i * .3) for i, (t, y) in enumerate(agents)]
-    nodes.append(("Answer", cols[2], mid, 2.6))
-    for (t, x, y, delay), color in zip(nodes, ("#ffe45c", "#7fe0a7", "#8fd0ff", "#ffb3d1", "#ffffff")):
-        r = f'x="{n(x - pw / 2)}" y="{n(y - ph / 2)}" width="{pw}" height="{ph}" rx="10"'
-        b.append(f'<rect {r} fill="#ffe3d3" stroke="{INK}" stroke-opacity=".35"/>'
-                 f'<rect class="n" {r} fill="{color}" stroke="{INK}" stroke-width="2" '
-                 f'style="animation-delay:{delay - .9:.2f}s"/>')
-        b.append(text(t, x, y + 4.5, 13, "600", INK, "middle"))
-    svg(name, w, h, "Pranjal Parmar, AI Engineer and Frontend Developer", css, "".join(b), defs)
+    svg(name, w, h, "Pranjal Parmar, AI Engineer and Frontend Developer, writing code at her desk until every check passes", css, "".join(b), defs)
 
 
 # ---------- link buttons ----------
 
-def button(slug, label, fill, ink, delay):
-    w, h = width(label, 15, "800") + 40, 54
-    css = """.j{animation:j 3.6s ease-in-out infinite}
-@keyframes j{0%,30%,100%{transform:none}10%{transform:translateY(-6px) rotate(-2deg)}20%{transform:translateY(2px)}}"""
-    body = (f'<g class="j" style="animation-delay:{delay - 2:.2f}s"><rect x="6" y="11" width="{n(w - 8)}" height="38" rx="12" fill="{INK}"/>'
-            f'<rect x="2" y="8" width="{n(w - 8)}" height="37" rx="12" fill="{fill}" stroke="{INK}" stroke-width="3"/>'
-            + text(label, (w - 4) / 2, 32, 15, "800", ink, "middle") + "</g>")
+def button(slug, label, fill, side, ink, delay):
+    """A keyboard key that gets pressed in turn."""
+    w, h = width(label, 15, "600") + 44, 54
+    css = """.j{animation:j 5s ease-in-out infinite}@keyframes j{0%,12%,100%{transform:none}4%,7%{transform:translateY(5px)}}"""
+    body = (f'<rect x="2" y="9" width="{n(w - 4)}" height="42" rx="10" fill="{side}"/>'
+            f'<g class="j" style="animation-delay:{delay - 5:.2f}s"><rect x="2" y="3" width="{n(w - 4)}" height="41" rx="10" fill="{fill}"/>'
+            + text(label, w / 2, 29, 15, "600", ink, "middle") + "</g>")
     svg(f"btn-{slug}.svg", w, h, label, css, body)
 
 
@@ -344,11 +320,11 @@ CARDS = [
     ('air-mipp', 'AIR-MIPP',
      'Candidates get resume scoring, skill-gap analysis and voice mock interviews. Recruiters get job analysis and ranked candidates.',
      '9 of 14', 'phases complete', ['LangGraph', 'LangChain', 'FastAPI', 'React'],
-     art_interview, Pal("#b42335", "#8f1828", "#d35c6b", "#ffc46b", "#ffc46b", "#ffe9a8")),
+     art_interview, Pal("#9c2336", "#761627", "#d35c6b", "#ffc46b", "#ffc46b", "#ffe9a8")),
     ('junior-guidance', 'Junior Guidance',
      'An article hub where seniors share what the industry expects, for students and junior developers.',
      '2 sides', 'seniors write, juniors learn', ['Angular', 'Java', 'Spring Boot', 'MySQL'],
-     art_articles, Pal("#ffc53d", "#fff6dc", "#d99a12", "#d9480f", "#0b6b45", "#1f5fbf", "#2b1d00", "#2b1d00")),
+     art_articles, Pal("#e8b04a", "#fff6dc", "#d99a12", "#d9480f", "#0b6b45", "#1f5fbf", "#2b1d00", "#2b1d00")),
     ('steel', 'Steel Defect Detection',
      'Checks pictures of steel, tells you if the surface is defective and marks where. Trained on 12,997 images.',
      '88%', 'accuracy with ResNet50', ['ResNet50', 'CNN', 'Django', 'Streamlit'],
@@ -356,11 +332,11 @@ CARDS = [
     ('brain-tumor', 'Brain Tumor Detection',
      'Sign up, upload an MRI scan and a CNN model checks it for a brain tumor, all from one website.',
      '98.25%', 'accuracy on test scans', ['TensorFlow', 'CNN', 'Flask', 'MERN'],
-     art_brain, Pal("#6d2a7a", "#541d5f", "#9b5ba8", "#ff9ed2", "#ffc9e6", "#ffe066")),
+     art_brain, Pal("#5c2767", "#43194d", "#9b5ba8", "#ff9ed2", "#ffc9e6", "#ffe066")),
     ('doctalk', 'docTalk',
      'Patients find a doctor, see who is available and book a visit. Doctors get an account of their own.',
      '4 of 6', 'stages complete', ['React', 'Node.js', 'MongoDB', 'Tailwind CSS'],
-     art_doctor, Pal("#0f62ac", "#0c4f8c", "#4f93cf", "#ffb199", "#ffb199", "#ffe066")),
+     art_doctor, Pal("#17508a", "#103c6a", "#4f93cf", "#ffb199", "#ffb199", "#ffe066")),
 ]
 
 
@@ -390,20 +366,19 @@ def card(slug, title, about, stat, stat_label, tech, art, p, flip, mobile=False)
             f'<stop stop-color="{p.a}"/><stop offset="1" stop-color="{p.c}"/></linearGradient>')
     w = 440 if mobile else 880
     tx, tw = (26, 388) if mobile else ((34, 410) if flip else (448, 398))
-    y = 192 if mobile else 54
-    size = 42 if big_width(title, 42) < tw - 60 else 34
-    t, line, first = [], "", 0
+    y = 220 if mobile else 54
+    size = 38 if big_width(title, 38) < tw - 60 else 32
+    t, line = [], ""
     y += size * .5
     for word in title.split() + [None]:
         trial = f"{line} {word}".strip()
         if word is None or big_width(trial, size) > tw - 60:
-            t.append(big_word(line, tx, y, size, first))
-            first += len(line)
+            t.append(big_word(line, tx, y, size, p.ink))
             line = word
             y += size * 1.1
         else:
             line = trial
-    y += 2 if size == 42 else 4
+    y += 2
     for line in wrap(about, 15, "400", tw):
         t.append(text(line, tx, y, 15, "400", p.ink))
         y += 22
@@ -420,12 +395,13 @@ def card(slug, title, about, stat, stat_label, tech, art, p, flip, mobile=False)
                  + text(name, x + 10, y + 18, 12.5, "600", p.ink))
         x += cw + 7
     h = y + 27 + 28
-    ax, ay = (15, 14) if mobile else (460 if flip else 14, (h - 144) / 2)
+    ax, ay = (15, 32) if mobile else (460 if flip else 14, (h - 144) / 2)
     ac = w - 34 if mobile or not flip else 434
     # the arrow sits level with the title, at the end of the text column
-    ty = 183 if mobile else 45
-    svg(f"project-{slug}{'-mobile' if mobile else ''}.svg", w, h, f"{title}: {about}", css + ARROW_CSS + STICKER_CSS,
-        panel(w, h, p.bg, p.bg) + sunburst(ax + 205, ay + 72, w, h, p.a if p.ink == WHITE else "#ffffff", .13 if p.ink == WHITE else .35) + f'<g transform="translate({n(ax)} {n(ay)})">{body}</g>' + "".join(t)
+    ty = 226 if mobile else 45
+    svg(f"project-{slug}{'-mobile' if mobile else ''}.svg", w, h, f"{title}: {about}", css + ARROW_CSS,
+        panel(w, h, p.bg, p.bg)
+        + f'<g transform="translate({n(ax)} {n(ay)})"><rect x="8" y="-14" width="394" height="172" rx="14" fill="{p.inset}"/>{body}</g>' + "".join(t)
         + arrow(ac, ty, p.a if p.ink != WHITE else p.c, WHITE if p.ink != WHITE else INK), defs)
 
 
@@ -442,7 +418,6 @@ def about(name, w, size):
 .b{transform-box:fill-box;transform-origin:bottom;animation:b 2.4s ease-in-out infinite alternate both}
 @keyframes b{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
 .k{animation:k 4.8s ease-in-out infinite both}@keyframes k{0%,40%,100%{opacity:.3}12%{opacity:1}}"""
-    css += STICKER_CSS
     pad = 34 if w > 600 else 26
     b, x, y, lh, k = [], pad, 34 + size, size * 1.62, 0
     space = width(" ", size, "600")
@@ -466,38 +441,39 @@ def about(name, w, size):
     cols = 2 if w > 600 else 1
     gap, th = 14, 104 if cols == 2 else 88
     tw = (w - 2 * pad - gap * (cols - 1)) / cols
-    tiles = [("350+", "DSA problems solved", "#ffd23f"), ("6", "projects with case studies", "#ffb3d1")]
+    tiles = [("350+", "DSA problems solved", "#ffd479"), ("6", "projects with case studies", "#ffb3d1")]
     for i, (v, label, color) in enumerate(tiles):
         x0, y0 = pad + (i % cols) * (tw + gap), y + (i // cols) * (th + gap)
-        b.append(f'<rect x="{n(x0)}" y="{n(y0)}" width="{n(tw)}" height="{th}" rx="14" fill="{color}"/>')
-        b.append(big_word(v, x0 + 18, y0 + th / 2 + 6, 42, i * 4) + text(label, x0 + 18, y0 + th / 2 + 32, 13.5, "600", INK))
+        b.append(f'<rect x="{n(x0)}" y="{n(y0)}" width="{n(tw)}" height="{th}" rx="14" fill="#084a4d"/>')
+        b.append(big_word(v, x0 + 18, y0 + th / 2 + 6, 42, color) + text(label, x0 + 18, y0 + th / 2 + 32, 14, "600"))
         rx, ry = x0 + tw - 18, y0 + (20 if cols == 2 else 14)
         if i == 0:  # sorting bars
             for m, bh in enumerate((16, 30, 22, 40, 28)):
                 b.append(f'<rect class="b" x="{n(rx - 58 + m * 12)}" y="{n(ry + 42 - bh)}" width="8" height="{bh}" rx="2" '
-                         f'fill="{INK}" style="animation-delay:-{m * .7:.1f}s"/>')
+                         f'fill="{color}" style="animation-delay:-{m * .7:.1f}s"/>')
         else:  # one block per project
-            for m, c in enumerate(("#0b6b45", "#b42335", "#36424e", "#6d2a7a", "#d97706", "#0f62ac")):
+            for m, c in enumerate(("#8ee6a8", "#ff9a8a", "#c5d2de", "#e3a6f0", "#ffd479", "#9ad4ff")):
                 b.append(f'<rect class="k" x="{n(rx - 58 + m % 3 * 20)}" y="{n(ry + m // 3 * 20)}" width="16" height="16" rx="4" '
                          f'fill="{c}" style="animation-delay:-{4.8 - m * .5:.1f}s"/>')
     rows = len(tiles) // cols
     h = y + th * rows + gap * (rows - 1) + pad
-    svg(name, w, h, " ".join(t for t, _ in BIO), css, panel(w, h, "#0c6b6e", "#0c6b6e") + sunburst(w * .86, 60, w, h, "#ffffff", .07) + "".join(b))
+    svg(name, w, h, " ".join(t for t, _ in BIO), css, panel(w, h, "#0c6b6e", "#0c6b6e") + "".join(b))
 
 
 def paper(name, w):
-    css = """.p{animation:p 3.5s ease-in-out infinite alternate both}@keyframes p{to{transform:translateY(62px)}}.au{transform-box:fill-box;transform-origin:center;animation:au 2.4s ease-in-out infinite}@keyframes au{0%,50%,100%{transform:none}12%{transform:scale(1.12) rotate(-4deg)}25%{transform:scale(1.06) rotate(4deg)}}""" + ARROW_CSS + STICKER_CSS
+    css = """.p{animation:p 3.5s ease-in-out infinite alternate both}@keyframes p{to{transform:translateY(62px)}}.au{animation:au 4s ease-in-out infinite}@keyframes au{0%,30%{transform:translateX(-60px) skewX(-20deg)}70%,100%{transform:translateX(130px) skewX(-20deg)}}""" + ARROW_CSS
     b = [f'<rect x="30" y="24" width="72" height="92" rx="8" fill="#fff"/>',
          '<path d="M42 42h48M42 54h40M42 66h48M42 78h30" stroke="#e2a7c0" stroke-width="5" stroke-linecap="round"/>',
          '<rect x="42" y="88" width="48" height="18" rx="3" fill="#c2255c"/>',
          f'<path class="p" d="M22 38h88" stroke="{YELLOW}" stroke-width="4" stroke-linecap="round"/>']
     tx, y = 132, 46
-    b.append(text("Published at", tx, y - (8 if w > 600 else 13), 14, "600", "#ffe45c") + big_word("ICETS 2025", tx, y + 30, 32, 0))
+    b.append(text("Published at", tx, y - (8 if w > 600 else 13), 14, "600", "#ffe45c") + big_word("ICETS 2025", tx, y + 30, 32))
     pw = width("1st author", 14, "800") + 26
     px, py = (tx + big_width("ICETS 2025", 32) + 18, y + 3) if w > 600 else (tx + width("Published at", 14, "600") + 12, y - 32)
-    b.append(f'<g class="au"><rect x="{n(px + 3)}" y="{n(py + 3)}" width="{n(pw)}" height="28" rx="14" fill="{INK}"/>'
-             f'<rect x="{n(px)}" y="{n(py)}" width="{n(pw)}" height="28" rx="14" fill="#ffe45c" stroke="{INK}" stroke-width="2.5"/>'
-             + text("1st author", px + 13, py + 19, 14, "800", INK) + "</g>")
+    pill = f'x="{n(px)}" y="{n(py)}" width="{n(pw)}" height="28" rx="6"'
+    b.append(f'<clipPath id="pl"><rect {pill}/></clipPath><rect {pill} fill="#ffd479"/><g clip-path="url(#pl)">'
+             f'<rect class="au" x="{n(px)}" y="{n(py)}" width="22" height="28" fill="#fff" fill-opacity=".8"/></g>'
+             + text("1st author", px + 13, py + 19, 14, "800", INK))
     y += 66
     size = 20 if w > 600 else 16
     for line in wrap("Automated Detection of Steel Manufacturing Defects Using Machine Learning Techniques", size, "600",
@@ -507,7 +483,7 @@ def paper(name, w):
     h = max(140, y + 14)
     b.append(arrow(w - 44, h / 2 if w > 600 else 41, YELLOW, INK))
     svg(name, w, h, "Published at ICETS 2025, 1st author: Automated Detection of Steel Manufacturing Defects", css,
-        panel(w, h, "#c2255c", "#c2255c") + sunburst(66, 70, w, h, "#ffb3d1", .16) + "".join(b))
+        panel(w, h, "#8c2148", "#8c2148") + "".join(b))
 
 
 # ---------- tech stack ----------
@@ -539,18 +515,18 @@ def readable(color):
 def stack(name, w, label_w):
     """Each group is a belt of tags that never stops; neighbouring belts run in opposite directions."""
     fill, ch, fs, gap, pad = "#1c1e20", 46, 17, 12, 26
-    css, defs, b, y = STICKER_CSS, "", [], 26
+    css, defs, b, y = "", "", [], 26
     left = pad + label_w
     for k, (group, items) in enumerate(STACK):
         if label_w:
-            b.append(big_word(group, pad, y + 31, 20, k * 3))
+            b.append(big_word(group, pad, y + 30, 18, "#ffd479"))
         else:
-            b.append(big_word(group, pad, y + 12, 20, k * 3))
+            b.append(big_word(group, pad, y + 12, 18, "#ffd479"))
             y += 26
         x, chips = 0, []
         for m, (t, color) in enumerate(items):
             cw = width(t, fs, "600") + 36
-            chips.append(f'<g class="h" style="animation-delay:-{m * .35:.2f}s"><rect x="{n(x)}" y="{y}" width="{n(cw)}" '
+            chips.append(f'<g><rect x="{n(x)}" y="{y}" width="{n(cw)}" '
                          f'height="{ch}" rx="12" fill="{color}"/>' + text(t, x + 18, y + 29, fs, "600", readable(color)) + "</g>")
             x += cw + gap
         frm, to = (0, -x) if k % 2 == 0 else (-x, 0)
@@ -561,32 +537,40 @@ def stack(name, w, label_w):
                  f'<use href="#s{k}" x="{n(x)}"/></g></g></g>')
         y += ch + (18 if label_w else 22)
     h = y + 8
-    css += ".h{animation:h 2.1s ease-in-out infinite alternate}@keyframes h{from{transform:translateY(-4px)}to{transform:translateY(4px)}}"
     defs += (f'<linearGradient id="f"><stop stop-color="{fill}"/><stop offset="1" stop-color="{fill}" stop-opacity="0"/>'
              f'</linearGradient>')
-    fades = (f'<rect x="{left}" y="8" width="36" height="{h - 16}" fill="url(#f)"/>' if label_w else "")
+    fades = (f'<rect x="{left - 2}" y="8" width="38" height="{h - 16}" fill="url(#f)"/>' if label_w else "")
     svg(name, w, h, "Tech stack: " + "; ".join(f"{g}: {', '.join(t for t, _ in i)}" for g, i in STACK), css,
         panel(w, h, fill, LINE) + "".join(b) + fades, defs)
 
 
 # ---------- section titles ----------
 
-TITLES = [("About me", "#0f8a8d", "#7be0e0"), ("Projects", "#7b3a8c", "#ffb3d1"), ("Tech stack", "#1f6fc4", "#9ad4ff"),
-          ("GitHub activity", "#12805a", "#b6f0a0"), ("Profile views", "#c2255c", "#ffc46b")]
+TITLES = [("About me", "#0c6b6e", "#8fe3d8"), ("Projects", "#5c2767", "#ffb3d1"), ("Tech stack", "#1c1e20", "#ff9d7a"),
+          ("GitHub activity", "#12352a", "#8ee6a8"), ("Profile views", "#17375e", "#ffd479")]
 
 
-def title(label, bg, ray, mobile):
-    """Section banner in the same style as the name."""
-    w, h, size = (440, 92, 44) if mobile else (880, 124, 66)
-    size = min(size, size * (w - 90) / big_width(label, size))
-    x = (w - big_width(label, size)) / 2
-    side = max(x / 2, 20)
-    spots = [(side, h * .3, "#ffe45c"), (w - side, h * .66, "#ffffff")]
-    if not mobile:
-        spots += [(side * .45, h * .74, "#ffb3d1"), (w - side * .5, h * .26, "#8fe3ff")]
-    svg(f"title-{label.lower().replace(' ', '-')}{'-mobile' if mobile else ''}.svg", w, h, label, STICKER_CSS,
-        panel(w, h, bg, bg) + sunburst(w / 2, h / 2, w, h, ray, .2) + floaters(spots)
-        + big_word(label, x, h / 2 + size * .33, size, 0))
+def title(label, bg, accent, mobile):
+    """The heading is typed out, then its branch is committed, reviewed and merged."""
+    w, h, size, x = (440, 76, 34, 22) if mobile else (880, 100, 50, 34)
+    end, base = x + big_width(label, size), h / 2 + size * .35
+    css = """.l{animation:l 8s linear infinite both}@keyframes l{0%{opacity:.3}1%,94%{opacity:1}100%{opacity:.3}}
+.ca{animation:ca 1s steps(1) infinite}@keyframes ca{50%{opacity:0}}
+.br{stroke-dasharray:100;animation:br 8s ease-in-out infinite}@keyframes br{0%,12%{stroke-dashoffset:100}55%,94%{stroke-dashoffset:0}100%{stroke-dashoffset:100}}
+.nd{animation:nd 8s ease-out infinite both}@keyframes nd{0%{opacity:0}3%,60%{opacity:1}66%,100%{opacity:0}}"""
+    b = [f'<path class="l" style="animation-delay:{i * .09 - 3:.2f}s" d="{d}" fill="#fff"/>'
+         for i, d in enumerate(glyph_paths(label, x, base, size, "800"))]
+    b.append(f'<rect class="ca" x="{n(end + 8)}" y="{n(base - size * .76)}" width="{n(size * .12)}" height="{n(size * .84)}" fill="{accent}"/>')
+    x1, x2 = end + 44, w - x - 6
+    if x2 - x1 > 90:
+        lo, hi, s = h * .66, h * .32, (x2 - x1) / 6
+        branch = f"M{n(x1)} {n(lo)}C{n(x1 + s)} {n(lo)} {n(x1 + s * .6)} {n(hi)} {n(x1 + s * 1.6)} {n(hi)}H{n(x2 - s * 1.6)}C{n(x2 - s * .6)} {n(hi)} {n(x2 - s)} {n(lo)} {n(x2)} {n(lo)}"
+        b.append(f'<path d="M{n(x1)} {n(lo)}H{n(x2)}" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>'
+                 f'<path class="br" style="animation-delay:-3s" pathLength="100" d="{branch}" fill="none" stroke="{accent}" stroke-width="3.5"/>')
+        for i, (cx, cy) in enumerate(((x1, lo), (x1 + s * 1.8, hi), (x1 + s * 3, hi), (x1 + s * 4.2, hi), (x2, lo))):
+            b.append(f'<circle cx="{n(cx)}" cy="{n(cy)}" r="6.5" fill="{bg}" stroke="{accent}" stroke-width="3"/>'
+                     f'<circle class="nd" style="animation-delay:{1 + i * .75 - 3:.2f}s" cx="{n(cx)}" cy="{n(cy)}" r="8" fill="{accent}"/>')
+    svg(f"title-{label.lower().replace(' ', '-')}{'-mobile' if mobile else ''}.svg", w, h, label, css, panel(w, h, bg, bg) + "".join(b))
 
 
 # ---------- contribution activity ----------
@@ -660,37 +644,36 @@ def activity(name, w, history, week_count, per_row):
     css = """.w{animation:w 5s ease-in-out infinite both}
 @keyframes w{0%,30%,100%{opacity:.72}12%{opacity:1}}
 .i{transform-box:fill-box}
-""" + STICKER_CSS + """.yr{transform-origin:left;animation:yr 7s cubic-bezier(.2,.8,.2,1) infinite}@keyframes yr{0%{transform:scaleX(0)}18%,100%{transform:none}}
+.yr{transform-origin:left;animation:yr 7s cubic-bezier(.2,.8,.2,1) infinite}@keyframes yr{0%{transform:scaleX(0)}18%,100%{transform:none}}
 .sq{animation:sq 2.7s ease-in-out infinite}@keyframes sq{0%,60%,100%{opacity:.25}20%{opacity:1}}
 .fl{transform-origin:50% 100%;animation:fl .9s ease-in-out infinite alternate}
 @keyframes fl{0%{transform:scale(1,.9) skewX(-5deg)}50%{transform:scale(.93,1.08) skewX(3deg)}100%{transform:scale(1.05,.95) skewX(6deg)}}
 .tr{transform-origin:50% 100%;animation:tr 2.4s ease-in-out infinite}
-@keyframes tr{0%,50%,100%{transform:none}10%{transform:translateY(-6px) rotate(-10deg)}22%{transform:translateY(-6px) rotate(10deg)}34%{transform:rotate(-4deg)}}
+@keyframes tr{0%,60%,100%{transform:none}30%{transform:translateY(-3px)}}
 .bo{transform-origin:center;animation:bo 1.8s ease-out infinite}
-@keyframes bo{0%,40%,100%{transform:scale(1)}8%{transform:scale(1.28) rotate(-8deg)}16%{transform:scale(.95)}24%{transform:scale(1.15) rotate(6deg)}}"""
+@keyframes bo{0%,60%,100%{opacity:1}30%{opacity:.45}}"""
     icons = [  # drawn in a 40 x 40 box
-        "".join(f'<rect class="sq" x="{c * 14}" y="{r * 14}" width="11" height="11" rx="3" fill="#12805a" '
+        "".join(f'<rect class="sq" x="{c * 14}" y="{r * 14}" width="11" height="11" rx="3" fill="#ffd479" '
                 f'style="animation-delay:-{(r + c) * .3:.1f}s"/>' for r in range(3) for c in range(3)),
-        '<path class="i fl" d="M20 0c3 9 14 13 14 25a14 14 0 0 1-28 0c0-6 3-9 5-13 1 4 3 5 5 6 1-7 0-12 4-18z" fill="#c2255c"/>'
-        '<path class="i fl" style="animation-delay:-.4s" d="M20 19c2 5 7 7 7 12a7 7 0 0 1-14 0c0-5 5-7 7-12z" fill="#ffe45c"/>',
-        '<g class="i tr"><path d="M9 5H2c0 9 4 12 9 13M31 5h7c0 9-4 12-9 13" fill="none" stroke="#7b3a8c" stroke-width="3.5"/>'
-        '<path d="M8 1h24v11c0 9-5 13-12 13S8 21 8 12z" fill="#7b3a8c"/><path d="M17 24h6v8h7v6H10v-6h7z" fill="#7b3a8c"/>'
-        '<path d="M20 5l2.2 4.6 5 .6-3.700 3.400 1 5L20 16.200l-4.500 2.400 1-5-3.700-3.400 5-.6z" fill="#ffe45c"/></g>',
-        '<path class="i bo" d="M24 0L5 23h12l-4 17 21-25H21z" fill="#1f4fbf"/>']
+        '<path class="i fl" d="M20 0c3 9 14 13 14 25a14 14 0 0 1-28 0c0-6 3-9 5-13 1 4 3 5 5 6 1-7 0-12 4-18z" fill="#ff9a5c"/>'
+        '<path class="i fl" style="animation-delay:-.4s" d="M20 19c2 5 7 7 7 12a7 7 0 0 1-14 0c0-5 5-7 7-12z" fill="#1c4738"/>',
+        '<g class="i tr"><path d="M9 5H2c0 9 4 12 9 13M31 5h7c0 9-4 12-9 13" fill="none" stroke="#ffb3d1" stroke-width="3.5"/>'
+        '<path d="M8 1h24v11c0 9-5 13-12 13S8 21 8 12z" fill="#ffb3d1"/><path d="M17 24h6v8h7v6H10v-6h7z" fill="#ffb3d1"/>'
+        '<path d="M20 5l2.2 4.6 5 .6-3.700 3.400 1 5L20 16.200l-4.500 2.400 1-5-3.700-3.400 5-.6z" fill="#1c4738"/></g>',
+        '<path class="i bo" d="M24 0L5 23h12l-4 17 21-25H21z" fill="#9ad4ff"/>']
     b, pad, gap, th = [], 26, 12, 136
     tw = (w - 2 * pad - gap * (per_row - 1)) / per_row
     for i, (v, unit, label, when) in enumerate(stats):
         x, y = pad + (i % per_row) * (tw + gap), pad + (i // per_row) * (th + gap)
-        color = ("#ffd23f", "#ff9a5c", "#ffb3d1", "#9ad4ff")[i]
-        b.append(f'<rect x="{n(x)}" y="{n(y)}" width="{n(tw)}" height="{th}" rx="16" fill="{color}"/>'
+        color = ("#ffd479", "#ff9a5c", "#ffb3d1", "#9ad4ff")[i]
+        b.append(f'<rect x="{n(x)}" y="{n(y)}" width="{n(tw)}" height="{th}" rx="14" fill="#1c4738"/>'
                  f'<g transform="translate({n(x + tw - 56)} {n(y + 16)})">{icons[i]}</g>')
         vs = min(44, 44 * (tw - 84) / big_width(v, 44))  # long totals shrink to clear the icon
-        b.append(big_word(v, x + 16, y + 54, vs, i * 3))
+        b.append(big_word(v, x + 16, y + 54, vs, color))
         if unit:
-            b.append(text(unit, x + 22 + big_width(v, vs), y + 54, 16, "800", INK))
-        b.append(text(label, x + 16, y + 80, 15.5, "600", INK))
-        b.append(f'<rect x="{n(x + 12)}" y="{n(y + 95)}" width="{n(width(when, 12.5, "600") + 20)}" height="27" rx="13.5" fill="{INK}"/>'
-                 + text(when, x + 22, y + 113, 12.5, "600", color))
+            b.append(text(unit, x + 22 + big_width(v, vs), y + 54, 16, "600"))
+        b.append(text(label, x + 16, y + 80, 15.5, "600"))
+        b.append(text(when, x + 16, y + 110, 13, "400", "#d5e8de"))
     y = pad + ((len(stats) - 1) // per_row + 1) * (th + gap) + 16
 
     # one bar per year on GitHub
@@ -761,32 +744,26 @@ def views(name, w, count):
     digits = str(count)
     if mobile:
         dw = min(dw, (w - 52) / len(digits) - 6)
-    css = """.p{animation:p 6s ease-in-out infinite}
-@keyframes p{0%,18%,100%{transform:translate(0,0)}24%,42%{transform:translate(13px,5px)}50%,66%{transform:translate(-13px,3px)}74%,88%{transform:translate(6px,-9px)}}
-.l{transform-box:fill-box;transform-origin:center;animation:l 6s linear infinite}
-@keyframes l{0%,45%,49%,91%,95%,100%{transform:scaleY(1)}47%,93%{transform:scaleY(.06)}}""" + STICKER_CSS
-    b = []
-    for x in (76, 152):
-        b.append(f'<g class="l"><ellipse cx="{x}" cy="80" rx="33" ry="42" fill="#fff" stroke="{INK}" stroke-width="4"/>'
-                 f'<g class="p"><circle cx="{x}" cy="80" r="15" fill="{INK}"/><circle cx="{x + 5}" cy="74" r="5" fill="#fff"/></g></g>')
-    tx = 212
-    b.append(big_word("Views", tx, 88, 52, 0))
-    b.append(text(f"as of {day(dt.date.today())}", tx, 118, 14, "600", INK))
+    css = """.p{animation:p 7s ease-in-out infinite}@keyframes p{0%,20%,100%{transform:none}30%,50%{transform:translateX(13px)}60%,82%{transform:translateX(-13px)}}"""
+    b = ['<path d="M34 80q48-56 96 0q-48 56-96 0z" fill="none" stroke="#ffd479" stroke-width="5" stroke-linejoin="round"/>'
+         '<g class="p"><circle cx="82" cy="80" r="17" fill="#ffd479"/><circle cx="82" cy="80" r="7" fill="#17375e"/></g>']
+    tx = 156
+    b.append(text("Profile visits so far", tx, 78, 21 if not mobile else 19, "800"))
+    b.append(text(f"as of {day(dt.date.today())}", tx, 104, 14, "400", "#d3e0ef"))
     total = len(digits) * (dw + 6) - 6
     x, y = ((w - total) / 2, 142) if mobile else (w - 34 - total, (h - dh) / 2)
     defs = ""
-    tiles = ("#c2255c", "#1f6fc4", "#12805a", "#b42335", "#7b3a8c", "#0c6b6e")
     for i, c in enumerate(digits):
         roll = int(c) + 10  # one full turn, then up to the digit
         css += (f".d{i}{{animation:d{i} 8s cubic-bezier(.3,0,.1,1) infinite;animation-delay:{-5 + i * .18:.2f}s}}"
                 f"@keyframes d{i}{{0%{{transform:translateY({roll * dh}px)}}32%,100%{{transform:none}}}}")
         defs += f'<clipPath id="v{i}"><rect x="{n(x)}" y="{n(y)}" width="{n(dw)}" height="{dh}" rx="12"/></clipPath>'
-        strip = "".join(text(str((int(c) - m) % 10), x + dw / 2, y + 60 - m * dh, 50, "800", WHITE, "middle")
+        strip = "".join(text(str((int(c) - m) % 10), x + dw / 2, y + 60 - m * dh, 50, "800", "#ffd479", "middle")
                         for m in range(roll + 1))
-        b.append(f'<rect x="{n(x)}" y="{n(y)}" width="{n(dw)}" height="{dh}" rx="12" fill="{tiles[i % len(tiles)]}"/>'
+        b.append(f'<rect x="{n(x)}" y="{n(y)}" width="{n(dw)}" height="{dh}" rx="12" fill="#0f2746"/>'
                  f'<g clip-path="url(#v{i})"><g class="d{i}">{strip}</g></g>')
         x += dw + 6
-    svg(name, w, h, f"{count:,} profile views", css, panel(w, h, "#ffc53d", "#ffc53d") + sunburst(114, 80, w, h, "#ffffff", .3) + "".join(b), defs)
+    svg(name, w, h, f"{count:,} profile views", css, panel(w, h, "#17375e", "#17375e") + "".join(b), defs)
 
 
 def build_views():
@@ -799,12 +776,12 @@ def build_views():
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     if "activity" not in sys.argv[1:]:
-        hero("hero.svg", 880, 412, 84, 40, 154, 21, (522, 667, 812), (116, 206, 296))
-        hero("hero-mobile.svg", 440, 602, 84, 26, 146, 21, (74, 220, 366), (434, 494, 554))
-        for i, b in enumerate([("portfolio", "Portfolio", ORANGE, INK), ("linkedin", "LinkedIn", "#0a66c2", WHITE),
-                               ("leetcode", "LeetCode", "#ffc53d", INK), ("x", "Twitter / X", "#0b6b45", WHITE),
-                               ("email", "Email", "#b42335", WHITE)]):
-            button(*b, i * .35)
+        hero("hero.svg", 880, 412, 80, 40, 158, 20, 432, 0)
+        hero("hero-mobile.svg", 440, 726, 80, 26, 140, 20, 0, 326)
+        for i, b in enumerate([("portfolio", "Portfolio", "#e8674a", "#a33d25", INK), ("linkedin", "LinkedIn", "#17508a", "#0c3056", WHITE),
+                               ("leetcode", "LeetCode", "#e8b04a", "#a87616", INK), ("x", "Twitter / X", "#0b6b45", "#064029", WHITE),
+                               ("email", "Email", "#8c2148", "#56112b", WHITE)]):
+            button(*b, i * .6)
         about("about.svg", 880, 24)
         about("about-mobile.svg", 440, 21)
         paper("paper.svg", 880)

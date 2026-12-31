@@ -1,7 +1,7 @@
 <a href="https://pranjalparmar23.github.io/pranjalparmar/">
   <picture>
     <source media="(max-width: 600px)" srcset="assets/hero-mobile.svg">
-    <img src="assets/hero.svg" width="100%" alt="Pranjal Parmar, AI Engineer and Frontend Developer">
+    <img src="assets/hero.svg" width="100%" alt="Pranjal Parmar, AI Engineer and Frontend Developer, writing code at her desk until every check passes">
   </picture>
 </a>
 
