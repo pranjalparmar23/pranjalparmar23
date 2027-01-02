@@ -246,7 +246,7 @@ def button(slug, label, fill, side, ink, delay):
 
 # ---------- section titles ----------
 
-TITLES = [("About me", "whoami"), ("Projects", "git log --oneline"), ("Tech stack", "docker compose up"),
+TITLES = [("About me", "whoami"), ("Projects", "git log --oneline"), ("Freelance", "open chaittalishahh.com"), ("Tech stack", "docker compose up"),
           ("GitHub activity", "git shortlog --since=2022")]
 
 
@@ -420,6 +420,12 @@ model = Sequential([
      "Build progress", "steps", [("Pages for patients and doctors", 1), ("Back end and database", 1), ("Accounts and sign-in", 1), ("Pages connected to the back end", 1),
                                  ("Dashboard, search and reviews", 0), ("Payments and booking", 0)]),
 ]
+
+FREELANCE = ("chaittali-shahh", "Chaittali Shahh",
+             "The website of a baby brain coach. It tells her story, organises her videos and lets parents book a free call.",
+             "29 pages", "designed and built", ["React", "Vite", "CSS", "GitHub Actions"], INK2,
+             "chaittalishahh.com", "steps", [("Her story, told as a timeline", 1), ("22 videos sorted into two series", 1), ("Chat assistant for common questions", 1),
+                                             ("202 automated tests passing", 1), ("Live on her own domain", 1)])
 
 TOKENS = re.compile(r"""(?P<c>\#.*$)|(?P<s>"[^"]*"|'[^']*')|(?P<k>\b(?:await|return|if|null|False|True|async|def)\b)|(?P<f>\w+(?=\())|(?P<d>\b\d+\b)|(?P<o>\s+|\w+|.)""")
 SHADES = {"c": "#7fa593", "s": GREEN, "k": "#b8e04a", "f": GOLD, "d": "#7fe3e0", "o": CREAM}
@@ -806,6 +812,8 @@ if __name__ == "__main__":
         for i, c in enumerate(CARDS):
             card(*c, window_left=i % 2 == 0)
             card(*c, mobile=True)
+        card(*FREELANCE, window_left=True)
+        card(*FREELANCE, mobile=True)
         for t in TITLES:
             title(*t, mobile=False)
             title(*t, mobile=True)

@@ -73,6 +73,15 @@
   </picture>
 </a>
 
+<h3><picture><source media="(max-width: 600px)" srcset="assets/title-freelance-mobile.svg"><img src="assets/title-freelance.svg" width="100%" alt="Freelance"></picture></h3>
+
+<a href="https://pranjalparmar23.github.io/pranjalparmar/projects/chaittali-shahh.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/project-chaittali-shahh-mobile.svg">
+    <img src="assets/project-chaittali-shahh.svg" width="100%" alt="Chaittali Shahh: The website of a baby brain coach. It tells her story, organises her videos and lets parents book a free call. 29 pages designed and built, live at chaittalishahh.com. Built with React, Vite, CSS, GitHub Actions.">
+  </picture>
+</a>
+
 <h3><picture><source media="(max-width: 600px)" srcset="assets/title-tech-stack-mobile.svg"><img src="assets/title-tech-stack.svg" width="100%" alt="Tech stack"></picture></h3>
 
 <picture>
